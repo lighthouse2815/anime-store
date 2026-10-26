@@ -41,3 +41,7 @@ Thumbs.db
 .temp/
 .tmp/
 coverage/
+
+# Ảnh tải lên (chỉ giữ file .gitkeep)
+src/AnimeStore.Api/wwwroot/uploads/*
+!src/AnimeStore.Api/wwwroot/uploads/.gitkeep

@@ -23,3 +23,10 @@ public record OrderDto(
     string Status,
     DateTimeOffset CreatedAt,
     IReadOnlyList<OrderItemDto> Items);
+
+public record MyOrderSummaryDto(
+    string Code,
+    decimal Total,
+    string Status,
+    DateTimeOffset CreatedAt,
+    int ItemCount);

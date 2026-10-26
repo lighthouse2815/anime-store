@@ -21,6 +21,11 @@ public static partial class OrderEndpoints
             .WithName("GetOrder")
             .WithSummary("Lấy thông tin đơn hàng theo mã");
 
+        orders.MapGet("/mine", GetMyOrders)
+            .RequireAuthorization()
+            .WithName("GetMyOrders")
+            .WithSummary("Lịch sử đơn hàng của tài khoản đang đăng nhập");
+
         return group;
     }
 
@@ -106,6 +111,33 @@ public static partial class OrderEndpoints
         await db.SaveChangesAsync(cancellationToken);
 
         return Results.Created($"/api/orders/{order.Code}", ToDto(order));
+    }
+
+    private static async Task<IResult> GetMyOrders(
+        AnimeStoreDbContext db,
+        ClaimsPrincipal principal,
+        CancellationToken cancellationToken)
+    {
+        var userId = GetUserId(principal);
+
+        if (userId is null)
+        {
+            return Results.Unauthorized();
+        }
+
+        var orders = await db.Orders
+            .AsNoTracking()
+            .Where(order => order.UserId == userId)
+            .OrderByDescending(order => order.CreatedAt)
+            .Select(order => new MyOrderSummaryDto(
+                order.Code,
+                order.Total,
+                order.Status.ToString(),
+                order.CreatedAt,
+                order.Items.Count))
+            .ToListAsync(cancellationToken);
+
+        return Results.Ok(orders);
     }
 
     private static async Task<IResult> GetOrder(

@@ -90,6 +90,12 @@ app.MapGroup("/api")
     .MapOrderEndpoints()
     .MapAuthEndpoints();
 
+app.MapGroup("/api/admin")
+    .MapAdminProductEndpoints()
+    .MapAdminCategoryEndpoints()
+    .MapAdminOrderEndpoints()
+    .RequireAuthorization("Admin");
+
 app.Run();
 
 public partial class Program;

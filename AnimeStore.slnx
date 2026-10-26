@@ -5,4 +5,7 @@
     <Project Path="src/AnimeStore.Infrastructure/AnimeStore.Infrastructure.csproj" />
     <Project Path="src/AnimeStore.Web/AnimeStore.Web.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AnimeStore.Api.Tests/AnimeStore.Api.Tests.csproj" />
+  </Folder>
 </Solution>
