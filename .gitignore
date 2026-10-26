@@ -3,6 +3,13 @@ node_modules/
 .pnp
 .pnp.js
 
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+
 # Build
 dist/
 build/

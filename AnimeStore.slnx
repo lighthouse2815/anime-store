@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AnimeStore.Api/AnimeStore.Api.csproj" />
+    <Project Path="src/AnimeStore.Domain/AnimeStore.Domain.csproj" />
+    <Project Path="src/AnimeStore.Infrastructure/AnimeStore.Infrastructure.csproj" />
+    <Project Path="src/AnimeStore.Web/AnimeStore.Web.csproj" />
+  </Folder>
+</Solution>
