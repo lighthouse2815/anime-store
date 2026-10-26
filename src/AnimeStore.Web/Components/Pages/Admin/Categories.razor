@@ -1,0 +1,284 @@
+@page "/admin/danh-muc"
+@attribute [Authorize(Roles = "Admin")]
+@layout AdminLayout
+@inject IAdminApiClient AdminApi
+@inject IJSRuntime JS
+
+<PageTitle>Quản lý danh mục — AnimeStore</PageTitle>
+
+<div class="admin-head">
+    <div>
+        <h1>Danh mục</h1>
+        <p>Nhóm sản phẩm theo bộ anime, figure, manga hoặc phụ kiện.</p>
+    </div>
+    <div class="admin-actions">
+        <button type="button" class="btn btn-primary" @onclick="StartCreate">+ Thêm danh mục</button>
+    </div>
+</div>
+
+@if (_message is not null)
+{
+    <div class="admin-alert @(_messageIsError ? "admin-alert-error" : null)">@_message</div>
+}
+
+<div class="admin-split">
+    <div class="table-wrap">
+        @if (_loading)
+        {
+            <div class="state-box">
+                <div class="spinner"></div>
+                <span>Đang tải danh mục...</span>
+            </div>
+        }
+        else if (_error is not null)
+        {
+            <div class="state-box">
+                <h3>Không tải được danh mục</h3>
+                <p>@_error</p>
+                <button type="button" class="btn btn-ghost" @onclick="LoadAsync">Thử lại</button>
+            </div>
+        }
+        else if (_categories.Count == 0)
+        {
+            <p class="admin-empty">Chưa có danh mục nào. Hãy thêm danh mục đầu tiên.</p>
+        }
+        else
+        {
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Tên danh mục</th>
+                        <th>Slug</th>
+                        <th>Thứ tự</th>
+                        <th>Sản phẩm</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var category in _categories)
+                    {
+                        <tr class="@(_editingId == category.Id ? "row-editing" : null)">
+                            <td>
+                                <strong>@category.Name</strong>
+                                @if (!string.IsNullOrWhiteSpace(category.Description))
+                                {
+                                    <span class="admin-sub">@category.Description</span>
+                                }
+                            </td>
+                            <td><code class="admin-code">@category.Slug</code></td>
+                            <td>@category.DisplayOrder</td>
+                            <td>@category.ProductCount</td>
+                            <td class="admin-row-actions">
+                                <button type="button"
+                                        class="btn btn-ghost btn-xs"
+                                        @onclick="() => StartEdit(category)">
+                                    Sửa
+                                </button>
+                                <button type="button"
+                                        class="btn btn-danger btn-xs"
+                                        @onclick="() => DeleteAsync(category)">
+                                    Xoá
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+
+    <aside class="admin-panel admin-panel-form">
+        <div class="admin-panel-head">
+            <h2>@(IsEditing ? "Sửa danh mục" : "Danh mục mới")</h2>
+            @if (IsEditing)
+            {
+                <button type="button" class="section-link" @onclick="CancelEdit">Huỷ</button>
+            }
+        </div>
+
+        @if (_formError is not null)
+        {
+            <div class="form-error">@_formError</div>
+        }
+
+        <EditForm Model="_form" OnValidSubmit="SaveAsync">
+            <DataAnnotationsValidator />
+
+            <div class="form-field">
+                <label for="category-name">Tên danh mục</label>
+                <InputText id="category-name" @bind-Value="_form.Name" class="form-input" placeholder="Figure mô hình" />
+                <ValidationMessage For="() => _form.Name" />
+            </div>
+
+            <div class="form-field">
+                <label for="category-slug">Slug (để trống sẽ tự tạo)</label>
+                <InputText id="category-slug" @bind-Value="_form.Slug" class="form-input" placeholder="figure-mo-hinh" />
+                <ValidationMessage For="() => _form.Slug" />
+            </div>
+
+            <div class="form-field">
+                <label for="category-description">Mô tả</label>
+                <InputTextArea id="category-description" @bind-Value="_form.Description" class="form-input" rows="3" />
+                <ValidationMessage For="() => _form.Description" />
+            </div>
+
+            <div class="form-field">
+                <label for="category-order">Thứ tự hiển thị</label>
+                <InputNumber id="category-order" @bind-Value="_form.DisplayOrder" class="form-input" />
+            </div>
+
+            <div class="admin-form-actions">
+                <button type="submit" class="btn btn-primary" disabled="@_saving">
+                    @(_saving ? "Đang lưu..." : IsEditing ? "Lưu thay đổi" : "Thêm danh mục")
+                </button>
+                <button type="button" class="btn btn-ghost" @onclick="CancelEdit">Xoá nhập</button>
+            </div>
+        </EditForm>
+    </aside>
+</div>
+
+@code {
+    private IReadOnlyList<AdminCategory> _categories = [];
+    private readonly CategoryFormModel _form = new();
+    private int? _editingId;
+    private bool _loading = true;
+    private bool _saving;
+    private string? _error;
+    private string? _formError;
+    private string? _message;
+    private bool _messageIsError;
+
+    private bool IsEditing => _editingId is > 0;
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        _error = null;
+
+        try
+        {
+            _categories = await AdminApi.GetCategoriesAsync();
+        }
+        catch (Exception)
+        {
+            _error = "Hãy kiểm tra kết nối tới máy chủ và thử lại.";
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private void StartCreate()
+    {
+        _editingId = null;
+        _formError = null;
+        ResetForm();
+    }
+
+    private void StartEdit(AdminCategory category)
+    {
+        _editingId = category.Id;
+        _formError = null;
+        _form.Name = category.Name;
+        _form.Slug = category.Slug;
+        _form.Description = category.Description;
+        _form.DisplayOrder = category.DisplayOrder;
+    }
+
+    private void CancelEdit()
+    {
+        _editingId = null;
+        _formError = null;
+        ResetForm();
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_saving)
+        {
+            return;
+        }
+
+        _saving = true;
+        _formError = null;
+
+        try
+        {
+            if (IsEditing)
+            {
+                await AdminApi.UpdateCategoryAsync(_editingId!.Value, _form);
+                ShowMessage($"Đã cập nhật danh mục “{_form.Name}”.");
+            }
+            else
+            {
+                await AdminApi.CreateCategoryAsync(_form);
+                ShowMessage($"Đã thêm danh mục “{_form.Name}”.");
+            }
+
+            CancelEdit();
+            await LoadAsync();
+        }
+        catch (ApiException exception)
+        {
+            _formError = exception.Message;
+        }
+        catch (Exception)
+        {
+            _formError = "Không lưu được danh mục. Vui lòng thử lại.";
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    private async Task DeleteAsync(AdminCategory category)
+    {
+        var confirmed = await JS.InvokeAsync<bool>(
+            "confirm",
+            $"Xoá danh mục “{category.Name}”? Chỉ xoá được khi danh mục không còn sản phẩm.");
+
+        if (!confirmed)
+        {
+            return;
+        }
+
+        try
+        {
+            await AdminApi.DeleteCategoryAsync(category.Id);
+            ShowMessage($"Đã xoá danh mục “{category.Name}”.");
+
+            if (_editingId == category.Id)
+            {
+                CancelEdit();
+            }
+
+            await LoadAsync();
+        }
+        catch (ApiException exception)
+        {
+            ShowMessage(exception.Message, isError: true);
+        }
+        catch (Exception)
+        {
+            ShowMessage("Không xoá được danh mục. Vui lòng thử lại.", isError: true);
+        }
+    }
+
+    private void ResetForm()
+    {
+        _form.Name = string.Empty;
+        _form.Slug = null;
+        _form.Description = null;
+        _form.DisplayOrder = 0;
+    }
+
+    private void ShowMessage(string message, bool isError = false)
+    {
+        _message = message;
+        _messageIsError = isError;
+    }
+}

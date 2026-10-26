@@ -1399,6 +1399,25 @@ textarea.form-input {
     font-size: 0.85rem;
 }
 
+.btn-xs {
+    padding: 0.28rem 0.75rem;
+    font-size: 0.78rem;
+    white-space: nowrap;
+}
+
+.btn-danger {
+    background: rgba(255, 77, 109, 0.12);
+    border: 1px solid rgba(255, 77, 109, 0.45);
+    color: #ff8fa3;
+}
+
+.btn-danger:hover {
+    background: rgba(255, 77, 109, 0.22);
+    border-color: #ff4d6d;
+    color: #ffc2cc;
+    transform: translateY(-2px);
+}
+
 .btn:disabled {
     opacity: 0.55;
     cursor: not-allowed;
@@ -1553,68 +1572,9 @@ textarea.form-input {
     gap: 0.6rem;
 }
 
-
-/* ---------- Thương hiệu & thông báo lỗi dùng chung ---------- */
-.brand {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.65rem;
-    color: var(--text);
-    text-decoration: none;
-    font-weight: 800;
-    font-size: 1.25rem;
-    letter-spacing: -0.02em;
-    flex-shrink: 0;
-}
-
-.brand:hover {
-    color: var(--text);
-}
-
-.brand-mark {
-    display: grid;
-    place-items: center;
-    width: 38px;
-    height: 38px;
-    border-radius: 12px;
-    background: var(--gradient);
-    color: #fff;
-    font-size: 1.05rem;
-    font-weight: 800;
-    box-shadow: 0 8px 24px rgba(255, 95, 162, 0.35);
-}
-
-.brand-name span {
-    background: var(--gradient);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-}
-
-#blazor-error-ui {
-    color-scheme: light only;
-    background: #2a1220;
-    color: #ffe4ef;
-    bottom: 0;
-    box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.45);
-    box-sizing: border-box;
-    display: none;
-    left: 0;
-    padding: 0.8rem 1.25rem;
-    position: fixed;
-    width: 100%;
-    z-index: 1000;
-}
-
-#blazor-error-ui .reload {
-    color: #ff9cc4;
-}
-
-#blazor-error-ui .dismiss {
-    cursor: pointer;
-    position: absolute;
-    right: 0.75rem;
-    top: 0.6rem;
+.form-hint {
+    color: var(--muted);
+    font-size: 0.78rem;
 }
 
 /* ---------- Danh sách đơn hàng của tôi ---------- */
@@ -1737,3 +1697,448 @@ textarea.form-input {
     color: #ff8fa3;
 }
 
+/* ---------- Khu quản trị: bảng, panel, form ---------- */
+.stat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.8rem;
+}
+
+.stat-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    padding: 1.2rem 1.3rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    color: var(--text);
+    text-decoration: none;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.stat-card:hover {
+    color: var(--text);
+    border-color: rgba(255, 95, 162, 0.45);
+    transform: translateY(-2px);
+}
+
+.stat-card-highlight {
+    background: linear-gradient(140deg, rgba(255, 95, 162, 0.16), rgba(139, 92, 246, 0.14));
+    border-color: rgba(255, 95, 162, 0.35);
+}
+
+.stat-label {
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.stat-value {
+    font-size: 2rem;
+    line-height: 1.1;
+}
+
+.stat-note {
+    color: var(--muted);
+    font-size: 0.78rem;
+}
+
+.table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    margin-bottom: 1rem;
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+}
+
+.admin-table th {
+    padding: 0.8rem 1rem;
+    border-bottom: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.03);
+    color: var(--muted);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-align: left;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.admin-table td {
+    padding: 0.8rem 1rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+}
+
+.admin-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.admin-table tbody tr:hover {
+    background: rgba(255, 255, 255, 0.025);
+}
+
+.admin-table a {
+    color: var(--text);
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.admin-table a:hover {
+    color: var(--pink);
+}
+
+.admin-table-products td:first-child {
+    width: 72px;
+}
+
+.admin-sub {
+    display: block;
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 400;
+}
+
+.admin-code {
+    padding: 0.1rem 0.4rem;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--muted);
+    font-size: 0.78rem;
+}
+
+.admin-tag {
+    display: inline-block;
+    margin-top: 0.25rem;
+    padding: 0.05rem 0.45rem;
+    border-radius: 999px;
+    background: rgba(255, 95, 162, 0.14);
+    color: #ffb3d1;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.admin-thumb {
+    width: 54px;
+    height: 54px;
+    border-radius: 10px;
+    object-fit: cover;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+}
+
+.admin-row-actions {
+    display: flex;
+    gap: 0.4rem;
+    justify-content: flex-end;
+    white-space: nowrap;
+}
+
+.admin-table .admin-row-actions {
+    display: table-cell;
+    text-align: right;
+}
+
+.row-inactive {
+    opacity: 0.55;
+}
+
+.row-editing {
+    background: rgba(255, 95, 162, 0.07);
+}
+
+.admin-panel {
+    padding: 1.3rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    margin-bottom: 1.5rem;
+}
+
+.admin-panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+}
+
+.admin-panel-head h2 {
+    margin: 0;
+    font-size: 1.1rem;
+}
+
+.admin-empty {
+    margin: 0;
+    padding: 1rem 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.admin-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    align-items: start;
+    gap: 1.5rem;
+}
+
+.admin-panel-form {
+    position: sticky;
+    top: 88px;
+}
+
+.admin-order-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 1.5rem;
+}
+
+.admin-order-side {
+    display: flex;
+    flex-direction: column;
+}
+
+.admin-form-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    align-items: start;
+    gap: 1.5rem;
+}
+
+.admin-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1.2rem;
+}
+
+.admin-preview {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 1.1rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    position: sticky;
+    top: 88px;
+}
+
+.admin-preview h2 {
+    margin: 0 0 0.5rem;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.admin-preview-image {
+    aspect-ratio: 1;
+    overflow: hidden;
+    border-radius: var(--radius-sm);
+    background: var(--surface-2);
+    margin-bottom: 0.6rem;
+}
+
+.admin-preview-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.admin-preview span {
+    color: var(--muted);
+    font-size: 0.8rem;
+}
+
+.admin-preview-price {
+    color: var(--pink) !important;
+    font-size: 1rem !important;
+    font-weight: 800;
+}
+
+.admin-alert {
+    margin-bottom: 1rem;
+    padding: 0.7rem 1rem;
+    border: 1px solid rgba(61, 220, 151, 0.4);
+    border-radius: var(--radius-sm);
+    background: rgba(61, 220, 151, 0.1);
+    color: #9bf0c9;
+    font-size: 0.88rem;
+}
+
+.admin-alert-error {
+    border-color: rgba(255, 77, 109, 0.45);
+    background: rgba(255, 77, 109, 0.12);
+    color: #ffb3c0;
+}
+
+.admin-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.8rem;
+    margin-bottom: 2rem;
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+.admin-pagination .pagination-bar {
+    margin: 0;
+}
+
+.stock-editor {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 700;
+}
+
+.stock-btn {
+    width: 26px;
+    height: 26px;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.04);
+    color: var(--text);
+    font-size: 1rem;
+    line-height: 1;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.stock-btn:hover {
+    border-color: var(--pink);
+    background: rgba(255, 95, 162, 0.1);
+}
+
+.upload-row {
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+}
+
+.upload-row .form-input {
+    flex: 1;
+    min-width: 0;
+}
+
+.upload-btn {
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.upload-btn input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.checkbox-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.checkbox-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    color: var(--text);
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+
+@media (max-width: 1199px) {
+    .admin-split,
+    .admin-form-layout,
+    .admin-order-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-panel-form,
+    .admin-preview {
+        position: static;
+    }
+}
+
+/* ---------- Thương hiệu & thông báo lỗi dùng chung ---------- */
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 800;
+    font-size: 1.25rem;
+    letter-spacing: -0.02em;
+    flex-shrink: 0;
+}
+
+.brand:hover {
+    color: var(--text);
+}
+
+.brand-mark {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: var(--gradient);
+    color: #fff;
+    font-size: 1.05rem;
+    font-weight: 800;
+    box-shadow: 0 8px 24px rgba(255, 95, 162, 0.35);
+}
+
+.brand-name span {
+    background: var(--gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+#blazor-error-ui {
+    color-scheme: light only;
+    background: #2a1220;
+    color: #ffe4ef;
+    bottom: 0;
+    box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.45);
+    box-sizing: border-box;
+    display: none;
+    left: 0;
+    padding: 0.8rem 1.25rem;
+    position: fixed;
+    width: 100%;
+    z-index: 1000;
+}
+
+#blazor-error-ui .reload {
+    color: #ff9cc4;
+}
+
+#blazor-error-ui .dismiss {
+    cursor: pointer;
+    position: absolute;
+    right: 0.75rem;
+    top: 0.6rem;
+}

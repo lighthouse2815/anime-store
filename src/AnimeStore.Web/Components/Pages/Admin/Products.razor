@@ -1,0 +1,313 @@
+@page "/admin/san-pham"
+@attribute [Authorize(Roles = "Admin")]
+@layout AdminLayout
+@inject IAdminApiClient AdminApi
+@inject IJSRuntime JS
+@inject ApiSettings Settings
+
+<PageTitle>Quản lý sản phẩm — AnimeStore</PageTitle>
+
+<div class="admin-head">
+    <div>
+        <h1>Sản phẩm</h1>
+        <p>Thêm, sửa, điều chỉnh tồn kho và ngừng bán sản phẩm.</p>
+    </div>
+    <div class="admin-actions">
+        <a class="btn btn-primary" href="/admin/san-pham/tao-moi">+ Thêm sản phẩm</a>
+    </div>
+</div>
+
+<form class="filter-bar" @onsubmit="SearchAsync" @onsubmit:preventDefault>
+    <div class="filter-search">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m20 20-3.5-3.5"></path>
+        </svg>
+        <input type="search" @bind="_search" placeholder="Tìm theo tên sản phẩm hoặc bộ anime..." />
+    </div>
+
+    <select @bind="_categoryId" aria-label="Lọc theo danh mục">
+        <option value="0">Tất cả danh mục</option>
+        @foreach (var category in _categories)
+        {
+            <option value="@category.Id">@category.Name</option>
+        }
+    </select>
+
+    <select @bind="_activeFilter" aria-label="Lọc theo trạng thái">
+        <option value="all">Tất cả trạng thái</option>
+        <option value="active">Đang bán</option>
+        <option value="inactive">Đã ngừng bán</option>
+    </select>
+
+    <button class="btn btn-primary" type="submit">Lọc</button>
+    <button class="btn btn-ghost" type="button" @onclick="ResetFiltersAsync">Xoá lọc</button>
+</form>
+
+@if (_message is not null)
+{
+    <div class="admin-alert @(_messageIsError ? "admin-alert-error" : null)">@_message</div>
+}
+
+@if (_loading)
+{
+    <div class="state-box">
+        <div class="spinner"></div>
+        <span>Đang tải sản phẩm...</span>
+    </div>
+}
+else if (_error is not null)
+{
+    <div class="state-box">
+        <h3>Không tải được sản phẩm</h3>
+        <p>@_error</p>
+        <button type="button" class="btn btn-ghost" @onclick="() => LoadAsync(_result.Page)">Thử lại</button>
+    </div>
+}
+else if (_result.Items.Count == 0)
+{
+    <div class="state-box">
+        <h3>Không có sản phẩm phù hợp</h3>
+        <p>Thử đổi bộ lọc hoặc thêm sản phẩm mới.</p>
+    </div>
+}
+else
+{
+    <div class="table-wrap">
+        <table class="admin-table admin-table-products">
+            <thead>
+                <tr>
+                    <th>Ảnh</th>
+                    <th>Sản phẩm</th>
+                    <th>Danh mục</th>
+                    <th>Giá bán</th>
+                    <th>Tồn kho</th>
+                    <th>Trạng thái</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var product in _result.Items)
+                {
+                    <tr class="@(product.IsActive ? null : "row-inactive")">
+                        <td>
+                            <img class="admin-thumb"
+                                 src="@ImageUrl.Resolve(product.ImageUrl, Settings.BaseUrl)"
+                                 alt="@product.Name" />
+                        </td>
+                        <td>
+                            <strong>@product.Name</strong>
+                            <span class="admin-sub">@(product.Series ?? "Chưa có bộ anime")</span>
+                            @if (product.IsFeatured)
+                            {
+                                <span class="admin-tag">Nổi bật</span>
+                            }
+                        </td>
+                        <td>@product.CategoryName</td>
+                        <td>@PriceFormatter.Format(product.Price)</td>
+                        <td>
+                            <div class="stock-editor">
+                                <button type="button"
+                                        class="stock-btn"
+                                        aria-label="Giảm tồn kho"
+                                        @onclick="() => AdjustStockAsync(product, -1)">−</button>
+                                <span>@product.Stock</span>
+                                <button type="button"
+                                        class="stock-btn"
+                                        aria-label="Tăng tồn kho"
+                                        @onclick="() => AdjustStockAsync(product, 1)">+</button>
+                            </div>
+                        </td>
+                        <td>
+                            @if (product.IsActive)
+                            {
+                                <span class="status-pill status-completed">Đang bán</span>
+                            }
+                            else
+                            {
+                                <span class="status-pill status-cancelled">Ngừng bán</span>
+                            }
+                        </td>
+                        <td class="admin-row-actions">
+                            <a class="btn btn-ghost btn-xs" href="@($"/admin/san-pham/{product.Id}")">Sửa</a>
+                            @if (product.IsActive)
+                            {
+                                <button type="button"
+                                        class="btn btn-danger btn-xs"
+                                        @onclick="() => DeleteAsync(product)">
+                                    Ngừng bán
+                                </button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <div class="admin-pagination">
+        <span>@_result.TotalItems sản phẩm</span>
+        @if (_result.TotalPages > 1)
+        {
+            <nav class="pagination-bar" aria-label="Phân trang">
+                <button type="button"
+                        class="page-btn @(_result.Page <= 1 ? "disabled" : null)"
+                        @onclick="() => LoadAsync(_result.Page - 1)">←</button>
+
+                @foreach (var pageNumber in VisiblePages())
+                {
+                    <button type="button"
+                            class="page-btn @(pageNumber == _result.Page ? "active" : null)"
+                            @onclick="() => LoadAsync(pageNumber)">@pageNumber</button>
+                }
+
+                <button type="button"
+                        class="page-btn @(_result.Page >= _result.TotalPages ? "disabled" : null)"
+                        @onclick="() => LoadAsync(_result.Page + 1)">→</button>
+            </nav>
+        }
+    </div>
+}
+
+@code {
+    private PagedResult<AdminProduct> _result = new([], 1, 20, 0);
+    private IReadOnlyList<AdminCategory> _categories = [];
+    private bool _loading = true;
+    private string? _error;
+    private string? _message;
+    private bool _messageIsError;
+    private string? _search;
+    private int _categoryId;
+    private string _activeFilter = "all";
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _categories = await AdminApi.GetCategoriesAsync();
+        }
+        catch (Exception)
+        {
+            // Không chặn danh sách sản phẩm nếu danh mục lỗi.
+        }
+
+        await LoadAsync(1);
+    }
+
+    private async Task LoadAsync(int page)
+    {
+        page = Math.Max(1, page);
+        _loading = true;
+        _error = null;
+
+        bool? active = _activeFilter switch
+        {
+            "active" => true,
+            "inactive" => false,
+            _ => null,
+        };
+
+        try
+        {
+            _result = await AdminApi.GetProductsAsync(
+                _search,
+                _categoryId > 0 ? _categoryId : null,
+                active,
+                page,
+                20);
+        }
+        catch (Exception)
+        {
+            _error = "Hãy kiểm tra kết nối tới máy chủ và thử lại.";
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private async Task SearchAsync() => await LoadAsync(1);
+
+    private async Task ResetFiltersAsync()
+    {
+        _search = null;
+        _categoryId = 0;
+        _activeFilter = "all";
+        await LoadAsync(1);
+    }
+
+    private async Task AdjustStockAsync(AdminProduct product, int delta)
+    {
+        var newStock = Math.Max(0, product.Stock + delta);
+
+        if (newStock == product.Stock)
+        {
+            return;
+        }
+
+        try
+        {
+            await AdminApi.UpdateStockAsync(product.Id, newStock);
+            _result = _result with
+            {
+                Items = _result.Items
+                    .Select(item => item.Id == product.Id ? item with { Stock = newStock } : item)
+                    .ToList(),
+            };
+            ShowMessage($"Đã cập nhật tồn kho “{product.Name}” thành {newStock}.");
+        }
+        catch (ApiException exception)
+        {
+            ShowMessage(exception.Message, isError: true);
+        }
+        catch (Exception)
+        {
+            ShowMessage("Không cập nhật được tồn kho. Vui lòng thử lại.", isError: true);
+        }
+    }
+
+    private async Task DeleteAsync(AdminProduct product)
+    {
+        var confirmed = await JS.InvokeAsync<bool>(
+            "confirm",
+            $"Ngừng bán sản phẩm “{product.Name}”? Sản phẩm sẽ bị ẩn khỏi cửa hàng.");
+
+        if (!confirmed)
+        {
+            return;
+        }
+
+        try
+        {
+            await AdminApi.DeleteProductAsync(product.Id);
+            ShowMessage($"Đã ngừng bán “{product.Name}”.");
+            await LoadAsync(_result.Page);
+        }
+        catch (ApiException exception)
+        {
+            ShowMessage(exception.Message, isError: true);
+        }
+        catch (Exception)
+        {
+            ShowMessage("Không ngừng bán được sản phẩm. Vui lòng thử lại.", isError: true);
+        }
+    }
+
+    private void ShowMessage(string message, bool isError = false)
+    {
+        _message = message;
+        _messageIsError = isError;
+    }
+
+    private IEnumerable<int> VisiblePages()
+    {
+        var start = Math.Max(1, _result.Page - 2);
+        var end = Math.Min(_result.TotalPages, start + 4);
+        start = Math.Max(1, end - 4);
+
+        for (var page = start; page <= end; page++)
+        {
+            yield return page;
+        }
+    }
+}

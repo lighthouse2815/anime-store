@@ -28,6 +28,12 @@ builder.Services.AddHttpClient<IAuthApiClient, AuthApiClient>(client =>
     client.Timeout = TimeSpan.FromSeconds(15);
 }).AddHttpMessageHandler<AuthHeaderHandler>();
 
+builder.Services.AddHttpClient<IAdminApiClient, AdminApiClient>(client =>
+{
+    client.BaseAddress = apiBaseUri;
+    client.Timeout = TimeSpan.FromSeconds(30);
+}).AddHttpMessageHandler<AuthHeaderHandler>();
+
 builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<AuthenticationStateProvider>(sp => sp.GetRequiredService<AuthService>());
 builder.Services.AddScoped<CartService>();

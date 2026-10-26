@@ -1,0 +1,317 @@
+@page "/admin/san-pham/tao-moi"
+@page "/admin/san-pham/{Id:int}"
+@attribute [Authorize(Roles = "Admin")]
+@layout AdminLayout
+@inject IAdminApiClient AdminApi
+@inject NavigationManager Navigation
+@inject ApiSettings Settings
+
+<PageTitle>@(IsEdit ? "Sửa sản phẩm" : "Thêm sản phẩm") — AnimeStore</PageTitle>
+
+<div class="admin-head">
+    <div>
+        <h1>@(IsEdit ? "Sửa sản phẩm" : "Thêm sản phẩm")</h1>
+        <p>@(IsEdit ? "Cập nhật thông tin, giá bán và tồn kho." : "Điền thông tin để đưa sản phẩm mới lên kệ.")</p>
+    </div>
+    <div class="admin-actions">
+        <a class="btn btn-ghost" href="/admin/san-pham">← Danh sách sản phẩm</a>
+    </div>
+</div>
+
+@if (_loading)
+{
+    <div class="state-box">
+        <div class="spinner"></div>
+        <span>Đang tải sản phẩm...</span>
+    </div>
+}
+else if (_notFound)
+{
+    <div class="state-box">
+        <h3>Không tìm thấy sản phẩm</h3>
+        <p>Sản phẩm có thể đã bị xoá.</p>
+        <a class="btn btn-primary" href="/admin/san-pham">Về danh sách sản phẩm</a>
+    </div>
+}
+else
+{
+    <div class="admin-form-layout">
+        <div class="checkout-card">
+            @if (_error is not null)
+            {
+                <div class="form-error">@_error</div>
+            }
+
+            @if (_message is not null)
+            {
+                <div class="admin-alert">@_message</div>
+            }
+
+            <EditForm Model="_form" OnValidSubmit="SaveAsync">
+                <DataAnnotationsValidator />
+
+                <div class="form-grid">
+                    <div class="form-field form-field-full">
+                        <label for="product-name">Tên sản phẩm</label>
+                        <InputText id="product-name" @bind-Value="_form.Name" class="form-input" placeholder="Figure Gojo Satoru..." />
+                        <ValidationMessage For="() => _form.Name" />
+                    </div>
+
+                    <div class="form-field">
+                        <label for="product-slug">Slug (để trống sẽ tự tạo)</label>
+                        <InputText id="product-slug" @bind-Value="_form.Slug" class="form-input" placeholder="figure-gojo-satoru" />
+                        <ValidationMessage For="() => _form.Slug" />
+                    </div>
+
+                    <div class="form-field">
+                        <label for="product-series">Bộ anime / series</label>
+                        <InputText id="product-series" @bind-Value="_form.Series" class="form-input" placeholder="Jujutsu Kaisen" />
+                        <ValidationMessage For="() => _form.Series" />
+                    </div>
+
+                    <div class="form-field">
+                        <label for="product-price">Giá bán (₫)</label>
+                        <InputNumber id="product-price" @bind-Value="_form.Price" class="form-input" />
+                        <ValidationMessage For="() => _form.Price" />
+                    </div>
+
+                    <div class="form-field">
+                        <label for="product-original-price">Giá gốc (₫, không bắt buộc)</label>
+                        <InputNumber id="product-original-price" @bind-Value="_form.OriginalPrice" class="form-input" />
+                        <ValidationMessage For="() => _form.OriginalPrice" />
+                    </div>
+
+                    <div class="form-field">
+                        <label for="product-stock">Tồn kho</label>
+                        <InputNumber id="product-stock" @bind-Value="_form.Stock" class="form-input" />
+                        <ValidationMessage For="() => _form.Stock" />
+                    </div>
+
+                    <div class="form-field">
+                        <label for="product-rating">Đánh giá (0–5)</label>
+                        <InputNumber id="product-rating" @bind-Value="_form.Rating" step="0.1" class="form-input" />
+                        <ValidationMessage For="() => _form.Rating" />
+                    </div>
+
+                    <div class="form-field">
+                        <label for="product-category">Danh mục</label>
+                        <InputSelect id="product-category" @bind-Value="_form.CategoryId" class="form-input">
+                            <option value="0">— Chọn danh mục —</option>
+                            @foreach (var category in _categories)
+                            {
+                                <option value="@category.Id">@category.Name</option>
+                            }
+                        </InputSelect>
+                        <ValidationMessage For="() => _form.CategoryId" />
+                    </div>
+
+                    <div class="form-field form-field-full">
+                        <label for="product-description">Mô tả</label>
+                        <InputTextArea id="product-description" @bind-Value="_form.Description" class="form-input" rows="4" />
+                        <ValidationMessage For="() => _form.Description" />
+                    </div>
+
+                    <div class="form-field form-field-full">
+                        <label for="product-image">Ảnh sản phẩm</label>
+                        <div class="upload-row">
+                            <InputText id="product-image" @bind-Value="_form.ImageUrl" class="form-input" placeholder="/uploads/ten-anh.png" />
+                            <label class="btn btn-ghost upload-btn">
+                                @(_uploading ? "Đang tải ảnh..." : "Chọn ảnh")
+                                <InputFile OnChange="HandleUploadAsync" accept="image/*" disabled="@_uploading" />
+                            </label>
+                        </div>
+                        <span class="form-hint">Hỗ trợ JPG, PNG, WEBP, GIF, SVG — tối đa 5 MB.</span>
+                        <ValidationMessage For="() => _form.ImageUrl" />
+                    </div>
+
+                    <div class="form-field form-field-full">
+                        <label>Tuỳ chọn</label>
+                        <div class="checkbox-row">
+                            <label class="checkbox-item">
+                                <InputCheckbox @bind-Value="_form.IsFeatured" /> Sản phẩm nổi bật
+                            </label>
+                            <label class="checkbox-item">
+                                <InputCheckbox @bind-Value="_form.IsActive" /> Đang bán
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="admin-form-actions">
+                    <button type="submit" class="btn btn-primary btn-lg" disabled="@_saving">
+                        @(_saving ? "Đang lưu..." : IsEdit ? "Lưu thay đổi" : "Thêm sản phẩm")
+                    </button>
+                    <a class="btn btn-ghost" href="/admin/san-pham">Huỷ</a>
+                </div>
+            </EditForm>
+        </div>
+
+        <aside class="admin-preview">
+            <h2>Xem trước</h2>
+            <div class="admin-preview-image">
+                <img src="@PreviewImageUrl" alt="Ảnh xem trước sản phẩm" />
+            </div>
+            <strong>@(string.IsNullOrWhiteSpace(_form.Name) ? "Tên sản phẩm" : _form.Name)</strong>
+            <span>@(string.IsNullOrWhiteSpace(_form.Series) ? "Bộ anime" : _form.Series)</span>
+            <span class="admin-preview-price">@PriceFormatter.Format(_form.Price)</span>
+        </aside>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public int? Id { get; set; }
+
+    private readonly ProductFormModel _form = new();
+    private IReadOnlyList<AdminCategory> _categories = [];
+    private bool _loading = true;
+    private bool _saving;
+    private bool _uploading;
+    private bool _notFound;
+    private int? _loadedId;
+    private string? _error;
+    private string? _message;
+
+    private bool IsEdit => Id is > 0;
+
+    private string PreviewImageUrl => ImageUrl.Resolve(_form.ImageUrl, Settings.BaseUrl);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_loadedId == Id && !_loading)
+        {
+            return;
+        }
+
+        _loadedId = Id;
+        _loading = true;
+        _notFound = false;
+
+        try
+        {
+            _categories = await AdminApi.GetCategoriesAsync();
+
+            if (IsEdit)
+            {
+                var product = await AdminApi.GetProductAsync(Id!.Value);
+
+                if (product is null)
+                {
+                    _notFound = true;
+                    return;
+                }
+
+                _form.Name = product.Name;
+                _form.Slug = product.Slug;
+                _form.Description = product.Description;
+                _form.Price = product.Price;
+                _form.OriginalPrice = product.OriginalPrice;
+                _form.Stock = product.Stock;
+                _form.ImageUrl = product.ImageUrl;
+                _form.Series = product.Series;
+                _form.Rating = product.Rating;
+                _form.IsFeatured = product.IsFeatured;
+                _form.IsActive = product.IsActive;
+                _form.CategoryId = product.CategoryId;
+            }
+        }
+        catch (Exception)
+        {
+            _error = "Không tải được dữ liệu sản phẩm. Vui lòng thử lại.";
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    private async Task HandleUploadAsync(InputFileChangeEventArgs args)
+    {
+        var file = args.File;
+
+        if (file.Size > 5 * 1024 * 1024)
+        {
+            _error = "Ảnh không được lớn hơn 5 MB.";
+            return;
+        }
+
+        _uploading = true;
+        _error = null;
+
+        try
+        {
+            await using var stream = file.OpenReadStream(5 * 1024 * 1024);
+            _form.ImageUrl = await AdminApi.UploadImageAsync(stream, file.Name, ResolveContentType(file));
+            _message = "Đã tải ảnh lên thành công.";
+        }
+        catch (ApiException exception)
+        {
+            _error = exception.Message;
+        }
+        catch (Exception)
+        {
+            _error = "Không tải được ảnh. Vui lòng thử lại.";
+        }
+        finally
+        {
+            _uploading = false;
+        }
+    }
+
+    private async Task SaveAsync()
+    {
+        if (_saving)
+        {
+            return;
+        }
+
+        _saving = true;
+        _error = null;
+
+        try
+        {
+            if (IsEdit)
+            {
+                await AdminApi.UpdateProductAsync(Id!.Value, _form);
+            }
+            else
+            {
+                await AdminApi.CreateProductAsync(_form);
+            }
+
+            Navigation.NavigateTo("/admin/san-pham");
+        }
+        catch (ApiException exception)
+        {
+            _error = exception.Message;
+        }
+        catch (Exception)
+        {
+            _error = "Không lưu được sản phẩm. Vui lòng thử lại.";
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+
+    private static string ResolveContentType(IBrowserFile file)
+    {
+        if (!string.IsNullOrWhiteSpace(file.ContentType) &&
+            file.ContentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase))
+        {
+            return file.ContentType;
+        }
+
+        var extension = Path.GetExtension(file.Name).ToLowerInvariant();
+
+        return extension switch
+        {
+            ".png" => "image/png",
+            ".webp" => "image/webp",
+            ".gif" => "image/gif",
+            ".svg" => "image/svg+xml",
+            _ => "image/jpeg",
+        };
+    }
+}
