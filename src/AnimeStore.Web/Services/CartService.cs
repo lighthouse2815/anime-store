@@ -1,3 +1,6 @@
+using System.Text.Json;
+using Microsoft.JSInterop;
+
 namespace AnimeStore.Web.Services;
 
 public record CartItem(
@@ -17,9 +20,13 @@ public record CartItem(
         : ImageUrl;
 }
 
-public class CartService
+public class CartService(IJSRuntime js)
 {
+    private const string StorageKey = "anime-store-cart";
+
     private readonly List<CartItem> _items = [];
+    private Task? _initializeTask;
+    private bool _storageAvailable = true;
 
     public event Action? OnChange;
 
@@ -30,6 +37,41 @@ public class CartService
     public decimal Subtotal => _items.Sum(item => item.LineTotal);
 
     public bool IsEmpty => _items.Count == 0;
+
+    /// <summary>
+    /// Nạp giỏ hàng đã lưu trong session của trình duyệt.
+    /// Chỉ gọi được sau khi Blazor đã kết nối (OnAfterRenderAsync).
+    /// </summary>
+    public Task InitializeAsync() => _initializeTask ??= InitializeCoreAsync();
+
+    private async Task InitializeCoreAsync()
+    {
+        try
+        {
+            var json = await js.InvokeAsync<string?>("sessionStorage.getItem", StorageKey);
+
+            if (!string.IsNullOrWhiteSpace(json))
+            {
+                var items = JsonSerializer.Deserialize<List<CartItem>>(json);
+
+                if (items is { Count: > 0 })
+                {
+                    _items.Clear();
+                    _items.AddRange(items);
+                    NotifyChanged();
+                }
+            }
+        }
+        catch (InvalidOperationException)
+        {
+            // Chưa có kết nối JS (đang prerender) — cho phép thử lại ở lần render sau.
+            _initializeTask = null;
+        }
+        catch (Exception)
+        {
+            _storageAvailable = false;
+        }
+    }
 
     public void Add(
         int productId,
@@ -131,5 +173,38 @@ public class CartService
         NotifyChanged();
     }
 
-    private void NotifyChanged() => OnChange?.Invoke();
+    private void NotifyChanged()
+    {
+        OnChange?.Invoke();
+        Persist();
+    }
+
+    private void Persist()
+    {
+        if (!_storageAvailable)
+        {
+            return;
+        }
+
+        _ = PersistAsync();
+    }
+
+    private async Task PersistAsync()
+    {
+        try
+        {
+            await js.InvokeVoidAsync(
+                "sessionStorage.setItem",
+                StorageKey,
+                JsonSerializer.Serialize(_items));
+        }
+        catch (InvalidOperationException)
+        {
+            // JS chưa sẵn sàng — bỏ qua, lần thay đổi sau sẽ lưu lại.
+        }
+        catch (Exception)
+        {
+            _storageAvailable = false;
+        }
+    }
 }

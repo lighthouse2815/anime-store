@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Text.Json;
 using AnimeStore.Web.Models;
 
 namespace AnimeStore.Web.Services;
@@ -63,5 +64,78 @@ public class StoreApiClient(HttpClient httpClient) : IStoreApiClient
     {
         return await httpClient.GetFromJsonAsync<List<Category>>("api/categories", cancellationToken)
             ?? [];
+    }
+
+    public async Task<Order> CreateOrderAsync(
+        CreateOrderRequest request,
+        CancellationToken cancellationToken = default)
+    {
+        using var response = await httpClient.PostAsJsonAsync("api/orders", request, cancellationToken);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            throw new InvalidOperationException(
+                await ReadErrorMessageAsync(response, cancellationToken));
+        }
+
+        return await response.Content.ReadFromJsonAsync<Order>(cancellationToken)
+            ?? throw new InvalidOperationException("Không nhận được thông tin đơn hàng.");
+    }
+
+    public async Task<Order?> GetOrderAsync(
+        string code,
+        CancellationToken cancellationToken = default)
+    {
+        using var response = await httpClient.GetAsync(
+            $"api/orders/{Uri.EscapeDataString(code)}",
+            cancellationToken);
+
+        if (response.StatusCode == HttpStatusCode.NotFound)
+        {
+            return null;
+        }
+
+        response.EnsureSuccessStatusCode();
+        return await response.Content.ReadFromJsonAsync<Order>(cancellationToken);
+    }
+
+    private static async Task<string> ReadErrorMessageAsync(
+        HttpResponseMessage response,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(
+                await response.Content.ReadAsStringAsync(cancellationToken));
+
+            var root = document.RootElement;
+
+            if (root.TryGetProperty("message", out var message) &&
+                message.GetString() is { Length: > 0 } text)
+            {
+                return text;
+            }
+
+            if (root.TryGetProperty("errors", out var errors) &&
+                errors.ValueKind == JsonValueKind.Object)
+            {
+                var firstError = errors
+                    .EnumerateObject()
+                    .SelectMany(property => property.Value.EnumerateArray())
+                    .Select(value => value.GetString())
+                    .FirstOrDefault(value => !string.IsNullOrWhiteSpace(value));
+
+                if (firstError is not null)
+                {
+                    return firstError;
+                }
+            }
+        }
+        catch (JsonException)
+        {
+            // Bỏ qua và dùng thông báo mặc định bên dưới.
+        }
+
+        return "Không thể tạo đơn hàng. Vui lòng thử lại.";
     }
 }

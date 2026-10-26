@@ -93,6 +93,14 @@
         Cart.OnChange += HandleCartChanged;
     }
 
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await Cart.InitializeAsync();
+        }
+    }
+
     private void HandleCartChanged() => InvokeAsync(StateHasChanged);
 
     public void Dispose()

@@ -15,4 +15,8 @@ public interface IStoreApiClient
     Task<ProductDetails?> GetProductAsync(string slug, CancellationToken cancellationToken = default);
 
     Task<IReadOnlyList<Category>> GetCategoriesAsync(CancellationToken cancellationToken = default);
+
+    Task<Order> CreateOrderAsync(CreateOrderRequest request, CancellationToken cancellationToken = default);
+
+    Task<Order?> GetOrderAsync(string code, CancellationToken cancellationToken = default);
 }
