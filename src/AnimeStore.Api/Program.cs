@@ -40,6 +40,7 @@ app.MapGet("/", () => Results.Redirect("/openapi/v1.json"))
 
 app.MapGroup("/api")
     .MapProductEndpoints()
-    .MapCategoryEndpoints();
+    .MapCategoryEndpoints()
+    .MapOrderEndpoints();
 
 app.Run();
