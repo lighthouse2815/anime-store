@@ -1,0 +1,137 @@
+@page "/dang-nhap"
+@inject AuthService Auth
+@inject NavigationManager Navigation
+
+<PageTitle>Đăng nhập — AnimeStore</PageTitle>
+
+<div class="container">
+    <div class="auth-page">
+        <div class="auth-card">
+            <span class="auth-eyebrow">Chào mừng trở lại</span>
+            <h1>Đăng nhập</h1>
+            <p class="auth-subtitle">
+                Đăng nhập để theo dõi đơn hàng và nhận ưu đãi dành riêng cho thành viên.
+            </p>
+
+            @if (Auth.IsAuthenticated)
+            {
+                <div class="auth-logged-in">
+                    <p>Bạn đang đăng nhập với <strong>@Auth.User?.DisplayName</strong>.</p>
+                    <div class="auth-actions">
+                        <a class="btn btn-primary" href="@(Auth.IsAdmin ? "/admin" : "/")">
+                            @(Auth.IsAdmin ? "Vào khu quản trị" : "Về trang chủ")
+                        </a>
+                        <button type="button" class="btn btn-ghost" @onclick="LogoutAsync">Đăng xuất</button>
+                    </div>
+                </div>
+            }
+            else
+            {
+                @if (_error is not null)
+                {
+                    <div class="form-error">@_error</div>
+                }
+
+                <EditForm Model="_form" OnValidSubmit="SubmitAsync">
+                    <DataAnnotationsValidator />
+
+                    <div class="form-field">
+                        <label for="login-email">Email</label>
+                        <InputText id="login-email"
+                                   @bind-Value="_form.Email"
+                                   class="form-input"
+                                   placeholder="ban@example.com"
+                                   inputmode="email"
+                                   autocomplete="email" />
+                        <ValidationMessage For="() => _form.Email" />
+                    </div>
+
+                    <div class="form-field">
+                        <label for="login-password">Mật khẩu</label>
+                        <InputText id="login-password"
+                                   @bind-Value="_form.Password"
+                                   type="password"
+                                   class="form-input"
+                                   placeholder="••••••••"
+                                   autocomplete="current-password" />
+                        <ValidationMessage For="() => _form.Password" />
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg auth-submit" disabled="@_submitting">
+                        @(_submitting ? "Đang đăng nhập..." : "Đăng nhập")
+                    </button>
+                </EditForm>
+
+                <p class="auth-switch">
+                    Chưa có tài khoản? <a href="/dang-ky">Đăng ký ngay</a>
+                </p>
+
+                <div class="auth-demo">
+                    <strong>Tài khoản mẫu</strong>
+                    <span>Quản trị: admin@animestore.vn / Admin@123</span>
+                    <span>Khách hàng: customer@animestore.vn / Customer@123</span>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    [SupplyParameterFromQuery]
+    public string? ReturnUrl { get; set; }
+
+    private readonly LoginForm _form = new();
+    private bool _submitting;
+    private string? _error;
+
+    private async Task SubmitAsync()
+    {
+        if (_submitting)
+        {
+            return;
+        }
+
+        _submitting = true;
+        _error = null;
+
+        try
+        {
+            var result = await Auth.LoginAsync(_form.Email, _form.Password);
+
+            if (!result.Succeeded)
+            {
+                _error = result.Error;
+                return;
+            }
+
+            Navigation.NavigateTo(ResolveRedirect());
+        }
+        finally
+        {
+            _submitting = false;
+        }
+    }
+
+    private string ResolveRedirect()
+    {
+        if (!string.IsNullOrWhiteSpace(ReturnUrl) &&
+            ReturnUrl.StartsWith('/') &&
+            !ReturnUrl.StartsWith("//"))
+        {
+            var isAdminArea = ReturnUrl.StartsWith("/admin", StringComparison.OrdinalIgnoreCase);
+
+            if (!isAdminArea || Auth.IsAdmin)
+            {
+                return ReturnUrl;
+            }
+        }
+
+        return Auth.IsAdmin ? "/admin" : "/";
+    }
+
+    private async Task LogoutAsync()
+    {
+        await Auth.LogoutAsync();
+        Navigation.NavigateTo("/", replace: true);
+    }
+}

@@ -1392,3 +1392,227 @@ textarea.form-input {
         padding: 1.25rem;
     }
 }
+
+/* ---------- Nút nhỏ & biến thể ---------- */
+.btn-sm {
+    padding: 0.4rem 0.95rem;
+    font-size: 0.85rem;
+}
+
+.btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* ---------- Menu tài khoản trên header ---------- */
+.account-menu {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+}
+
+.account-link {
+    color: var(--muted);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+    padding: 0.3rem 0.2rem;
+    transition: color 0.2s ease;
+}
+
+.account-link:hover {
+    color: var(--pink);
+}
+
+.account-link.admin-link {
+    color: #ffb3d1;
+    padding: 0.28rem 0.7rem;
+    border: 1px solid rgba(255, 95, 162, 0.35);
+    border-radius: 999px;
+    background: rgba(255, 95, 162, 0.1);
+}
+
+.account-name {
+    max-width: 9rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text);
+    font-size: 0.85rem;
+    font-weight: 700;
+}
+
+.account-logout {
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--muted);
+    font-size: 0.82rem;
+    cursor: pointer;
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    transition: color 0.2s ease, text-decoration-color 0.2s ease;
+}
+
+.account-logout:hover {
+    color: var(--pink);
+    text-decoration-color: currentColor;
+}
+
+@media (max-width: 767px) {
+    .account-name {
+        display: none;
+    }
+}
+
+/* ---------- Trang đăng nhập / đăng ký ---------- */
+.auth-page {
+    display: flex;
+    justify-content: center;
+    padding: 3.5rem 0 4rem;
+}
+
+.auth-card {
+    width: min(460px, 100%);
+    padding: 2.2rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    background: linear-gradient(180deg, rgba(28, 28, 43, 0.95), rgba(16, 16, 25, 0.95));
+    box-shadow: var(--shadow);
+}
+
+.auth-eyebrow {
+    display: inline-block;
+    margin-bottom: 0.7rem;
+    color: var(--pink);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.auth-card h1 {
+    margin: 0 0 0.5rem;
+    font-size: clamp(1.7rem, 3vw, 2.1rem);
+}
+
+.auth-subtitle {
+    margin: 0 0 1.6rem;
+    color: var(--muted);
+    font-size: 0.92rem;
+}
+
+.auth-submit {
+    width: 100%;
+    margin-top: 0.4rem;
+}
+
+.auth-switch {
+    margin: 1.3rem 0 0;
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.auth-switch a {
+    font-weight: 700;
+}
+
+.auth-demo {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin-top: 1.4rem;
+    padding: 0.9rem 1rem;
+    border: 1px dashed var(--border-strong);
+    border-radius: var(--radius-md);
+    color: var(--muted);
+    font-size: 0.8rem;
+}
+
+.auth-demo strong {
+    color: var(--text);
+    font-size: 0.82rem;
+}
+
+.auth-logged-in {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.auth-logged-in p {
+    margin: 0;
+    color: var(--muted);
+}
+
+.auth-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+}
+
+
+/* ---------- Thương hiệu & thông báo lỗi dùng chung ---------- */
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.65rem;
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 800;
+    font-size: 1.25rem;
+    letter-spacing: -0.02em;
+    flex-shrink: 0;
+}
+
+.brand:hover {
+    color: var(--text);
+}
+
+.brand-mark {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: var(--gradient);
+    color: #fff;
+    font-size: 1.05rem;
+    font-weight: 800;
+    box-shadow: 0 8px 24px rgba(255, 95, 162, 0.35);
+}
+
+.brand-name span {
+    background: var(--gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+#blazor-error-ui {
+    color-scheme: light only;
+    background: #2a1220;
+    color: #ffe4ef;
+    bottom: 0;
+    box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.45);
+    box-sizing: border-box;
+    display: none;
+    left: 0;
+    padding: 0.8rem 1.25rem;
+    position: fixed;
+    width: 100%;
+    z-index: 1000;
+}
+
+#blazor-error-ui .reload {
+    color: #ff9cc4;
+}
+
+#blazor-error-ui .dismiss {
+    cursor: pointer;
+    position: absolute;
+    right: 0.75rem;
+    top: 0.6rem;
+}

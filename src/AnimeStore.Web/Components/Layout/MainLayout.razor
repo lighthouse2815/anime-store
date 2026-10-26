@@ -1,6 +1,8 @@
 ﻿@inherits LayoutComponentBase
 @implements IDisposable
 @inject CartService Cart
+@inject AuthService Auth
+@inject NavigationManager Navigation
 
 <div class="site">
     <header class="site-header">
@@ -19,6 +21,29 @@
             </nav>
 
             <div class="header-actions">
+                <AuthorizeView>
+                    <Authorized>
+                        <div class="account-menu">
+                            <AuthorizeView Roles="Admin" Context="adminContext">
+                                <Authorized>
+                                    <a class="account-link admin-link" href="/admin">Quản trị</a>
+                                </Authorized>
+                            </AuthorizeView>
+                            <a class="account-link" href="/don-hang-cua-toi">Đơn hàng</a>
+                            <span class="account-name" title="@context.User.Identity?.Name">
+                                @context.User.Identity?.Name
+                            </span>
+                            <button type="button" class="account-logout" @onclick="LogoutAsync">Đăng xuất</button>
+                        </div>
+                    </Authorized>
+                    <NotAuthorized>
+                        <div class="account-menu">
+                            <a class="account-link" href="/dang-nhap">Đăng nhập</a>
+                            <a class="btn btn-primary btn-sm" href="/dang-ky">Đăng ký</a>
+                        </div>
+                    </NotAuthorized>
+                </AuthorizeView>
+
                 <a class="cart-link" href="/gio-hang" aria-label="Giỏ hàng">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <circle cx="9" cy="20" r="1.5"></circle>
@@ -102,6 +127,12 @@
     }
 
     private void HandleCartChanged() => InvokeAsync(StateHasChanged);
+
+    private async Task LogoutAsync()
+    {
+        await Auth.LogoutAsync();
+        Navigation.NavigateTo("/", replace: true);
+    }
 
     public void Dispose()
     {
