@@ -1,23 +1,82 @@
 ﻿@inherits LayoutComponentBase
 
-<div class="page">
-    <div class="sidebar">
-        <NavMenu />
-    </div>
+<div class="site">
+    <header class="site-header">
+        <div class="container header-inner">
+            <a class="brand" href="/">
+                <span class="brand-mark" aria-hidden="true">ア</span>
+                <span class="brand-name">Anime<span>Store</span></span>
+            </a>
 
-    <main>
-        <div class="top-row px-4">
-            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
+            <nav class="main-nav" aria-label="Điều hướng chính">
+                <NavLink href="/" Match="NavLinkMatch.All">Trang chủ</NavLink>
+                <NavLink href="/san-pham">Sản phẩm</NavLink>
+                <a href="/san-pham?category=figure-mo-hinh">Figure</a>
+                <a href="/san-pham?category=manga-light-novel">Manga</a>
+                <a href="/san-pham?category=phu-kien">Phụ kiện</a>
+            </nav>
+
+            <div class="header-actions">
+                <a class="cart-link" href="/gio-hang" aria-label="Giỏ hàng">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="9" cy="20" r="1.5"></circle>
+                        <circle cx="18" cy="20" r="1.5"></circle>
+                        <path d="M2.5 3.5h2l2.2 11.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.2l1.4-7.2H6"></path>
+                    </svg>
+                    <span class="cart-label">Giỏ hàng</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="site-main">
+        @Body
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-grid">
+            <div class="footer-brand">
+                <a class="brand" href="/">
+                    <span class="brand-mark" aria-hidden="true">ア</span>
+                    <span class="brand-name">Anime<span>Store</span></span>
+                </a>
+                <p>Figure giới hạn, manga chính hãng và phụ kiện anime dành cho những ai yêu thế giới 2D.</p>
+            </div>
+
+            <div class="footer-column">
+                <h4>Cửa hàng</h4>
+                <a href="/san-pham">Tất cả sản phẩm</a>
+                <a href="/san-pham?category=figure-mo-hinh">Figure &amp; mô hình</a>
+                <a href="/san-pham?category=manga-light-novel">Manga &amp; light novel</a>
+                <a href="/san-pham?category=phu-kien">Phụ kiện</a>
+            </div>
+
+            <div class="footer-column">
+                <h4>Hỗ trợ</h4>
+                <a href="/gio-hang">Giỏ hàng</a>
+                <a href="#">Chính sách đổi trả</a>
+                <a href="#">Phương thức thanh toán</a>
+                <a href="#">Liên hệ</a>
+            </div>
+
+            <div class="footer-column">
+                <h4>Kết nối</h4>
+                <a href="#">Facebook</a>
+                <a href="#">Instagram</a>
+                <a href="#">Discord</a>
+                <a href="#">YouTube</a>
+            </div>
         </div>
 
-        <article class="content px-4">
-            @Body
-        </article>
-    </main>
+        <div class="container footer-bottom">
+            <span>© @DateTime.Now.Year AnimeStore. Made with ♥ for anime fans.</span>
+            <span>Giá đã bao gồm VAT • Giao hàng toàn quốc</span>
+        </div>
+    </footer>
 </div>
 
 <div id="blazor-error-ui" data-nosnippet>
-    An unhandled error has occurred.
-    <a href="." class="reload">Reload</a>
+    Đã xảy ra lỗi không mong muốn.
+    <a href="." class="reload">Tải lại trang</a>
     <span class="dismiss">🗙</span>
 </div>

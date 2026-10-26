@@ -1,7 +1,176 @@
 ﻿@page "/"
+@inject IStoreApiClient Api
 
-<PageTitle>Home</PageTitle>
+<PageTitle>AnimeStore — Figure, manga &amp; phụ kiện anime chính hãng</PageTitle>
 
-<h1>Hello, world!</h1>
+<section class="hero container">
+    <div class="hero-content">
+        <span class="hero-badge">✨ Bộ sưu tập mùa thu 2026</span>
+        <h1>Mang thế giới anime <span class="text-gradient">về căn phòng của bạn</span></h1>
+        <p>
+            Figure giới hạn, manga chính hãng và phụ kiện độc đáo từ những bộ anime yêu thích.
+            Mỗi sản phẩm đều được tuyển chọn kỹ càng bởi những người thật sự yêu 2D.
+        </p>
 
-Welcome to your new app.
+        <div class="hero-actions">
+            <a class="btn btn-primary btn-lg" href="/san-pham">Khám phá cửa hàng</a>
+            <a class="btn btn-ghost btn-lg" href="/san-pham?featured=true">Sản phẩm nổi bật</a>
+        </div>
+
+        <div class="hero-stats">
+            <div class="hero-stat">
+                <strong>500+</strong>
+                <span>Sản phẩm chính hãng</span>
+            </div>
+            <div class="hero-stat">
+                <strong>4.9/5</strong>
+                <span>Đánh giá từ khách hàng</span>
+            </div>
+            <div class="hero-stat">
+                <strong>Toàn quốc</strong>
+                <span>Giao hàng nhanh 2–4 ngày</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="hero-art">
+        <img src="/images/hero.svg" alt="Bộ sưu tập figure anime" width="460" height="520" />
+    </div>
+</section>
+
+<section class="section container">
+    <div class="section-head">
+        <div>
+            <h2>Danh mục nổi bật</h2>
+            <p>Chọn thế giới mà bạn muốn bước vào.</p>
+        </div>
+        <a class="section-link" href="/san-pham">Xem tất cả →</a>
+    </div>
+
+    @if (_loading)
+    {
+        <div class="state-box">
+            <div class="spinner"></div>
+            <span>Đang tải danh mục...</span>
+        </div>
+    }
+    else if (_error is not null)
+    {
+        <div class="state-box">
+            <h3>Không tải được danh mục</h3>
+            <p>@_error</p>
+        </div>
+    }
+    else
+    {
+        <div class="category-grid">
+            @foreach (var category in _categories)
+            {
+                <a class="category-card" href="@($"/san-pham?category={category.Slug}")">
+                    <span class="category-icon">@GetIcon(category.Slug)</span>
+                    <h3>@category.Name</h3>
+                    <span>@category.ProductCount sản phẩm</span>
+                </a>
+            }
+        </div>
+    }
+</section>
+
+<section class="section container">
+    <div class="section-head">
+        <div>
+            <h2>Sản phẩm nổi bật</h2>
+            <p>Những món đồ được săn đón nhất tuần này.</p>
+        </div>
+        <a class="section-link" href="/san-pham?featured=true">Xem tất cả →</a>
+    </div>
+
+    @if (_loadingFeatured)
+    {
+        <div class="state-box">
+            <div class="spinner"></div>
+            <span>Đang tải sản phẩm...</span>
+        </div>
+    }
+    else if (_featuredError is not null)
+    {
+        <div class="state-box">
+            <h3>Không tải được sản phẩm</h3>
+            <p>@_featuredError</p>
+        </div>
+    }
+    else if (_featured.Count == 0)
+    {
+        <div class="state-box">
+            <h3>Cửa hàng đang cập nhật</h3>
+            <p>Sản phẩm nổi bật sẽ sớm xuất hiện tại đây.</p>
+        </div>
+    }
+    else
+    {
+        <div class="product-grid">
+            @foreach (var product in _featured)
+            {
+                <ProductCard Product="product" />
+            }
+        </div>
+    }
+</section>
+
+<section class="container">
+    <div class="promo">
+        <div>
+            <h2>Thành viên mới nhận ngay <span class="text-gradient">mã giảm 10%</span></h2>
+            <p>Đăng ký nhận tin để không bỏ lỡ figure giới hạn và đợt giảm giá theo mùa.</p>
+        </div>
+        <a class="btn btn-primary btn-lg" href="/san-pham">Mua sắm ngay</a>
+    </div>
+</section>
+
+@code {
+    private IReadOnlyList<Category> _categories = [];
+    private IReadOnlyList<ProductSummary> _featured = [];
+    private bool _loading = true;
+    private bool _loadingFeatured = true;
+    private string? _error;
+    private string? _featuredError;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            _categories = await Api.GetCategoriesAsync();
+        }
+        catch (Exception)
+        {
+            _error = "Hãy kiểm tra kết nối tới API và thử tải lại trang.";
+        }
+        finally
+        {
+            _loading = false;
+        }
+
+        try
+        {
+            var result = await Api.GetProductsAsync(featured: true, pageSize: 4);
+            _featured = result.Items;
+        }
+        catch (Exception)
+        {
+            _featuredError = "Hãy kiểm tra kết nối tới API và thử tải lại trang.";
+        }
+        finally
+        {
+            _loadingFeatured = false;
+        }
+    }
+
+    private static string GetIcon(string slug) => slug switch
+    {
+        "figure-mo-hinh" => "🎎",
+        "manga-light-novel" => "📚",
+        "phu-kien" => "🎀",
+        "mo-hinh-lap-rap" => "🤖",
+        _ => "🛍️",
+    };
+}

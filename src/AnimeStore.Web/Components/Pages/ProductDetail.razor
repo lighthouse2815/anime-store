@@ -1,0 +1,186 @@
+﻿@page "/san-pham/{Slug}"
+@inject IStoreApiClient Api
+
+<PageTitle>@(_product?.Name ?? "Sản phẩm") — AnimeStore</PageTitle>
+
+<div class="container">
+    <div class="breadcrumb-bar">
+        <a href="/">Trang chủ</a>
+        <span>/</span>
+        <a href="/san-pham">Sản phẩm</a>
+        @if (_product is not null)
+        {
+            <span>/</span>
+            <span>@_product.Name</span>
+        }
+    </div>
+
+    @if (_loading)
+    {
+        <div class="state-box">
+            <div class="spinner"></div>
+            <span>Đang tải sản phẩm...</span>
+        </div>
+    }
+    else if (_error is not null)
+    {
+        <div class="state-box">
+            <h3>Không tải được sản phẩm</h3>
+            <p>@_error</p>
+            <a class="btn btn-ghost" href="/san-pham">Về trang sản phẩm</a>
+        </div>
+    }
+    else if (_product is null)
+    {
+        <div class="state-box">
+            <h3>Không tìm thấy sản phẩm</h3>
+            <p>Sản phẩm có thể đã ngừng bán hoặc đường dẫn không đúng.</p>
+            <a class="btn btn-ghost" href="/san-pham">Xem tất cả sản phẩm</a>
+        </div>
+    }
+    else
+    {
+        <div class="detail-grid">
+            <div class="detail-media">
+                <img src="@ImageUrl" alt="@_product.Name" />
+            </div>
+
+            <div class="detail-info">
+                @if (!string.IsNullOrWhiteSpace(_product.Series))
+                {
+                    <span class="detail-series">@_product.Series</span>
+                }
+
+                <h1>@_product.Name</h1>
+
+                <div class="detail-rating">
+                    <span class="stars">@Stars</span>
+                    <span>@_product.Rating.ToString("0.0") / 5</span>
+                    <span>•</span>
+                    <a href="@($"/san-pham?category={_product.CategorySlug}")">@_product.CategoryName</a>
+                </div>
+
+                <div class="detail-price">
+                    <span class="price">@PriceFormatter.Format(_product.Price)</span>
+                    @if (_product.OriginalPrice is not null)
+                    {
+                        <span class="price-old">@PriceFormatter.Format(_product.OriginalPrice.Value)</span>
+                        <span class="badge-sale">-@(_product.DiscountPercent)%</span>
+                    }
+                </div>
+
+                <p class="detail-description">@_product.Description</p>
+
+                <div class="detail-facts">
+                    <div class="detail-fact">
+                        <span>Danh mục</span>
+                        <strong>@_product.CategoryName</strong>
+                    </div>
+                    <div class="detail-fact">
+                        <span>Bộ anime</span>
+                        <strong>@(_product.Series ?? "Đang cập nhật")</strong>
+                    </div>
+                    <div class="detail-fact">
+                        <span>Tình trạng</span>
+                        <strong>@(_product.Stock > 0 ? "Còn hàng" : "Hết hàng")</strong>
+                    </div>
+                    <div class="detail-fact">
+                        <span>Đánh giá</span>
+                        <strong>@_product.Rating.ToString("0.0") / 5</strong>
+                    </div>
+                </div>
+
+                <div class="stock-note @(_product.Stock <= 5 ? "low" : null)">
+                    @if (_product.Stock > 5)
+                    {
+                        <span>✓ Còn @_product.Stock sản phẩm trong kho</span>
+                    }
+                    else if (_product.Stock > 0)
+                    {
+                        <span>⚡ Chỉ còn @_product.Stock sản phẩm — nhanh tay nhé!</span>
+                    }
+                    else
+                    {
+                        <span>Tạm hết hàng</span>
+                    }
+                </div>
+            </div>
+        </div>
+
+        @if (_related.Count > 0)
+        {
+            <section class="section">
+                <div class="section-head">
+                    <div>
+                        <h2>Có thể bạn cũng thích</h2>
+                        <p>Cùng danh mục @_product.CategoryName.</p>
+                    </div>
+                    <a class="section-link" href="@($"/san-pham?category={_product.CategorySlug}")">Xem tất cả →</a>
+                </div>
+
+                <div class="product-grid">
+                    @foreach (var product in _related)
+                    {
+                        <ProductCard Product="product" />
+                    }
+                </div>
+            </section>
+        }
+    }
+</div>
+
+@code {
+    [Parameter]
+    public string Slug { get; set; } = string.Empty;
+
+    private ProductDetails? _product;
+    private IReadOnlyList<ProductSummary> _related = [];
+    private bool _loading = true;
+    private string? _error;
+
+    private string ImageUrl => string.IsNullOrWhiteSpace(_product?.ImageUrl)
+        ? "/images/products/placeholder.svg"
+        : _product!.ImageUrl!;
+
+    private string Stars
+    {
+        get
+        {
+            var filled = (int)Math.Round(_product?.Rating ?? 0);
+            return new string('★', Math.Clamp(filled, 0, 5)) + new string('☆', Math.Clamp(5 - filled, 0, 5));
+        }
+    }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _loading = true;
+        _error = null;
+        _product = null;
+        _related = [];
+
+        try
+        {
+            _product = await Api.GetProductAsync(Slug);
+
+            if (_product is not null)
+            {
+                var result = await Api.GetProductsAsync(
+                    category: _product.CategorySlug,
+                    pageSize: 5);
+
+                _related = result.Items
+                    .Where(p => p.Slug != _product.Slug)
+                    .Take(4)
+                    .ToList();
+            }
+        }
+        catch (Exception)
+        {
+            _error = "Hãy kiểm tra kết nối tới API và thử tải lại trang.";
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+}

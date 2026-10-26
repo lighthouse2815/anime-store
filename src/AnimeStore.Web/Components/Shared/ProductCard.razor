@@ -1,0 +1,48 @@
+@using AnimeStore.Web.Models
+
+<article class="product-card">
+    <a class="product-media" href="@DetailUrl" aria-label="@Product.Name">
+        <img src="@ImageUrl" alt="@Product.Name" loading="lazy" />
+        @if (Product.DiscountPercent > 0)
+        {
+            <span class="badge-sale">-@(Product.DiscountPercent)%</span>
+        }
+        @if (Product.IsFeatured)
+        {
+            <span class="badge-featured">★ Nổi bật</span>
+        }
+    </a>
+
+    <div class="product-body">
+        @if (!string.IsNullOrWhiteSpace(Product.Series))
+        {
+            <span class="product-series">@Product.Series</span>
+        }
+
+        <h3><a href="@DetailUrl">@Product.Name</a></h3>
+
+        <div class="product-meta">
+            <span>@Product.CategoryName</span>
+            <span class="product-rating">★ @Product.Rating.ToString("0.0")</span>
+        </div>
+
+        <div class="product-price">
+            <span class="price">@PriceFormatter.Format(Product.Price)</span>
+            @if (Product.OriginalPrice is not null)
+            {
+                <span class="price-old">@PriceFormatter.Format(Product.OriginalPrice.Value)</span>
+            }
+        </div>
+    </div>
+</article>
+
+@code {
+    [Parameter, EditorRequired]
+    public ProductSummary Product { get; set; } = default!;
+
+    private string DetailUrl => $"/san-pham/{Product.Slug}";
+
+    private string ImageUrl => string.IsNullOrWhiteSpace(Product.ImageUrl)
+        ? "/images/products/placeholder.svg"
+        : Product.ImageUrl;
+}
