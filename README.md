@@ -8,17 +8,21 @@ Cửa hàng bán figure, manga, light novel và phụ kiện anime, xây dựng 
 | --- | --- |
 | Frontend | Blazor Web App (.NET 10, Interactive Server) |
 | Backend | ASP.NET Core Minimal API |
+| Xác thực | ASP.NET Core Identity + JWT Bearer |
 | ORM | Entity Framework Core 10 |
 | Database | PostgreSQL 17 (Npgsql) |
+| Kiểm thử | xUnit + `WebApplicationFactory` (SQLite in-memory) |
 
 ## Cấu trúc solution
 
 ```
 src/
 ├── AnimeStore.Domain/          # Entity: Product, Category, Order, OrderItem
-├── AnimeStore.Infrastructure/  # DbContext, cấu hình EF Core, migration
-├── AnimeStore.Api/             # REST API (sản phẩm, danh mục, đơn hàng)
-└── AnimeStore.Web/             # Giao diện Blazor (trang chủ, sản phẩm, giỏ hàng, thanh toán)
+├── AnimeStore.Infrastructure/  # DbContext, Identity, cấu hình EF Core, migration
+├── AnimeStore.Api/             # REST API (sản phẩm, danh mục, đơn hàng, xác thực, quản trị)
+└── AnimeStore.Web/             # Giao diện Blazor (cửa hàng, tài khoản, khu quản trị)
+tests/
+└── AnimeStore.Api.Tests/       # Kiểm thử API: xác thực, phân quyền, CRUD, đơn hàng
 ```
 
 ## Yêu cầu
@@ -56,7 +60,7 @@ dotnet run --project src/AnimeStore.Api
 - API: <http://localhost:5092>
 - OpenAPI: <http://localhost:5092/openapi/v1.json>
 
-Khi chạy ở môi trường `Development`, API tự động áp dụng migration còn thiếu vào database.
+Khi chạy ở môi trường `Development`, API tự động áp dụng migration còn thiếu vào database và tạo sẵn tài khoản mẫu.
 
 Nếu muốn chạy migration thủ công:
 
@@ -74,6 +78,41 @@ dotnet run --project src/AnimeStore.Web
 
 Địa chỉ API được cấu hình trong `src/AnimeStore.Web/appsettings.json` (mục `ApiBaseUrl`).
 
+## Tài khoản mẫu
+
+API tự tạo hai tài khoản khi khởi động (cấu hình trong mục `Seed` của `appsettings.json`):
+
+| Vai trò | Email | Mật khẩu |
+| --- | --- | --- |
+| Admin | `admin@animestore.vn` | `Admin@123` |
+| Customer | `customer@animestore.vn` | `Customer@123` |
+
+Khách hàng mới có thể tự đăng ký tại `/dang-ky` và luôn nhận vai trò `Customer`.
+
+## Chức năng giao diện
+
+### Cửa hàng
+
+- Trang chủ, danh sách sản phẩm (tìm kiếm, lọc, phân trang), chi tiết sản phẩm.
+- Giỏ hàng lưu trong `sessionStorage`, thanh toán COD và xác nhận đơn hàng.
+- Đăng nhập, đăng ký, đăng xuất; menu tài khoản hiển thị trên header.
+
+### Đơn hàng của tôi
+
+- `/don-hang-cua-toi`: lịch sử đơn hàng của tài khoản đang đăng nhập.
+- `/don-hang-cua-toi/{code}`: chi tiết đơn, trạng thái và thông tin giao hàng.
+
+### Khu quản trị (chỉ vai trò Admin)
+
+- `/admin`: tổng quan số liệu và đơn hàng mới nhất.
+- `/admin/san-pham`: danh sách, tìm kiếm, lọc, cập nhật nhanh tồn kho, ngừng bán (xoá mềm).
+- `/admin/san-pham/tao-moi` và `/admin/san-pham/{id}`: thêm/sửa sản phẩm, tải ảnh lên.
+- `/admin/danh-muc`: thêm, sửa, xoá danh mục (chặn xoá khi còn sản phẩm).
+- `/admin/don-hang`: danh sách đơn hàng, lọc theo trạng thái và tìm kiếm.
+- `/admin/don-hang/{id}`: chi tiết đơn và cập nhật trạng thái.
+
+Khi huỷ đơn, API hoàn lại tồn kho; mở lại đơn đã huỷ sẽ trừ kho nếu còn đủ hàng.
+
 ## API chính
 
 | Method | Endpoint | Mô tả |
@@ -81,8 +120,12 @@ dotnet run --project src/AnimeStore.Web
 | `GET` | `/api/categories` | Danh sách danh mục kèm số lượng sản phẩm |
 | `GET` | `/api/products` | Danh sách sản phẩm (tìm kiếm, lọc, phân trang) |
 | `GET` | `/api/products/{slug}` | Chi tiết sản phẩm |
-| `POST` | `/api/orders` | Tạo đơn hàng mới |
+| `POST` | `/api/orders` | Tạo đơn hàng mới (gắn với tài khoản nếu đã đăng nhập) |
 | `GET` | `/api/orders/{code}` | Tra cứu đơn hàng theo mã |
+| `GET` | `/api/orders/mine` | Lịch sử đơn hàng của tài khoản đang đăng nhập |
+| `POST` | `/api/auth/register` | Đăng ký tài khoản khách hàng |
+| `POST` | `/api/auth/login` | Đăng nhập, nhận JWT |
+| `GET` | `/api/auth/me` | Thông tin tài khoản đang đăng nhập |
 
 Tham số của `/api/products`:
 
@@ -91,6 +134,47 @@ Tham số của `/api/products`:
 - `featured`: `true` để chỉ lấy sản phẩm nổi bật
 - `page`, `pageSize`: phân trang (mặc định `1`, `12`)
 
+### API quản trị
+
+Nhóm `/api/admin` yêu cầu JWT có vai trò `Admin`.
+
+| Method | Endpoint | Mô tả |
+| --- | --- | --- |
+| `GET` | `/api/admin/products` | Danh sách sản phẩm (gồm cả ngừng bán) |
+| `GET` | `/api/admin/products/{id}` | Chi tiết sản phẩm |
+| `POST` | `/api/admin/products` | Thêm sản phẩm |
+| `PUT` | `/api/admin/products/{id}` | Cập nhật sản phẩm |
+| `PATCH` | `/api/admin/products/{id}/stock` | Cập nhật nhanh tồn kho |
+| `DELETE` | `/api/admin/products/{id}` | Ngừng bán sản phẩm (xoá mềm) |
+| `POST` | `/api/admin/products/image` | Tải ảnh sản phẩm lên |
+| `GET` | `/api/admin/categories` | Danh sách danh mục |
+| `POST` | `/api/admin/categories` | Thêm danh mục |
+| `PUT` | `/api/admin/categories/{id}` | Cập nhật danh mục |
+| `DELETE` | `/api/admin/categories/{id}` | Xoá danh mục khi chưa có sản phẩm |
+| `GET` | `/api/admin/orders` | Danh sách đơn hàng (lọc, tìm kiếm, phân trang) |
+| `GET` | `/api/admin/orders/{id}` | Chi tiết đơn hàng |
+| `PATCH` | `/api/admin/orders/{id}/status` | Cập nhật trạng thái đơn |
+
+## Upload ảnh sản phẩm
+
+- Ảnh được lưu tại `src/AnimeStore.Api/wwwroot/uploads/` và phục vụ tĩnh qua `/uploads/...`.
+- Hỗ trợ `.jpg`, `.jpeg`, `.png`, `.webp`, `.gif`, `.svg`, tối đa 5 MB.
+- Thư mục uploads được gitignore, chỉ giữ file `.gitkeep`.
+
+## Kiểm thử
+
+```bash
+dotnet test
+```
+
+Bộ test dùng `WebApplicationFactory` và SQLite in-memory nên không cần Docker/PostgreSQL. Các nhóm kiểm thử hiện có:
+
+- Đăng ký, đăng nhập, lấy thông tin tài khoản.
+- Chặn khách thường và người chưa đăng nhập khỏi API quản trị.
+- CRUD sản phẩm/danh mục, cập nhật tồn kho, xoá mềm, slug trùng.
+- Upload ảnh và truy cập file đã tải lên.
+- Đặt hàng, `My Orders`, cập nhật trạng thái và hoàn kho khi huỷ đơn.
+
 ## Dữ liệu mẫu
 
 Migration đầu tiên đã seed sẵn 4 danh mục và 10 sản phẩm anime. Ảnh minh hoạ là các file SVG trong `src/AnimeStore.Web/wwwroot/images/products/`.
@@ -98,6 +182,7 @@ Migration đầu tiên đã seed sẵn 4 danh mục và 10 sản phẩm anime. �
 ## Ghi chú
 
 - Giỏ hàng được lưu trong `sessionStorage` của trình duyệt, tồn tại khi tải lại trang nhưng mất khi đóng tab.
+- JWT và hồ sơ người dùng được lưu trong `localStorage`; Blazor dựng lại `ClaimsPrincipal` từ dữ liệu này để phân quyền giao diện.
 - Thanh toán hiện hỗ trợ hình thức COD (thanh toán khi nhận hàng); chưa tích hợp cổng thanh toán.
 - Khi đặt hàng, API kiểm tra tồn kho và trừ số lượng sản phẩm trong cùng một transaction.
 - Quy tắc làm việc và commit được mô tả trong [AGENTS.md](AGENTS.md).
