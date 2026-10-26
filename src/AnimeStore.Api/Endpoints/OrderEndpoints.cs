@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using System.Text.RegularExpressions;
 using AnimeStore.Api.Contracts;
 using AnimeStore.Domain.Entities;
@@ -26,6 +27,7 @@ public static partial class OrderEndpoints
     private static async Task<IResult> CreateOrder(
         CreateOrderRequest request,
         AnimeStoreDbContext db,
+        ClaimsPrincipal principal,
         CancellationToken cancellationToken)
     {
         var errors = Validate(request);
@@ -96,6 +98,7 @@ public static partial class OrderEndpoints
             Total = orderItems.Sum(item => item.UnitPrice * item.Quantity),
             Status = OrderStatus.Pending,
             CreatedAt = DateTimeOffset.UtcNow,
+            UserId = GetUserId(principal),
             Items = orderItems,
         };
 
@@ -164,6 +167,14 @@ public static partial class OrderEndpoints
         }
 
         return errors;
+    }
+
+    private static Guid? GetUserId(ClaimsPrincipal principal)
+    {
+        var id = principal.FindFirstValue(ClaimTypes.NameIdentifier)
+            ?? principal.FindFirstValue("sub");
+
+        return Guid.TryParse(id, out var userId) ? userId : null;
     }
 
     private static string GenerateCode()

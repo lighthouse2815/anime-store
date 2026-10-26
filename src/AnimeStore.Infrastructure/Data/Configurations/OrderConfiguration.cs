@@ -1,4 +1,5 @@
 using AnimeStore.Domain.Entities;
+using AnimeStore.Infrastructure.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -22,6 +23,12 @@ public class OrderConfiguration : IEntityTypeConfiguration<Order>
 
         builder.HasIndex(o => o.Code).IsUnique();
         builder.HasIndex(o => o.CreatedAt);
+        builder.HasIndex(o => o.UserId);
+
+        builder.HasOne<ApplicationUser>()
+            .WithMany(user => user.Orders)
+            .HasForeignKey(o => o.UserId)
+            .OnDelete(DeleteBehavior.SetNull);
 
         builder.HasMany(o => o.Items)
             .WithOne(i => i.Order)
