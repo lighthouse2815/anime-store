@@ -19,4 +19,6 @@ public interface IStoreApiClient
     Task<Order> CreateOrderAsync(CreateOrderRequest request, CancellationToken cancellationToken = default);
 
     Task<Order?> GetOrderAsync(string code, CancellationToken cancellationToken = default);
+
+    Task<IReadOnlyList<MyOrderSummary>> GetMyOrdersAsync(CancellationToken cancellationToken = default);
 }

@@ -99,11 +99,26 @@ public class StoreApiClient(HttpClient httpClient) : IStoreApiClient
         return await response.Content.ReadFromJsonAsync<Order>(cancellationToken);
     }
 
+    public async Task<IReadOnlyList<MyOrderSummary>> GetMyOrdersAsync(
+        CancellationToken cancellationToken = default)
+    {
+        using var response = await httpClient.GetAsync("api/orders/mine", cancellationToken);
+
+        if (response.StatusCode == HttpStatusCode.Unauthorized)
+        {
+            return [];
+        }
+
+        response.EnsureSuccessStatusCode();
+
+        return await response.Content.ReadFromJsonAsync<List<MyOrderSummary>>(cancellationToken)
+            ?? [];
+    }
+
     private static async Task<string> ReadErrorMessageAsync(
         HttpResponseMessage response,
         CancellationToken cancellationToken)
-    {
-        try
+    {        try
         {
             using var document = JsonDocument.Parse(
                 await response.Content.ReadAsStringAsync(cancellationToken));

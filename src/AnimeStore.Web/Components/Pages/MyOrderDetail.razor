@@ -1,0 +1,135 @@
+@page "/don-hang-cua-toi/{Code}"
+@attribute [Authorize]
+@inject IStoreApiClient Api
+
+<PageTitle>Chi tiết đơn hàng — AnimeStore</PageTitle>
+
+<div class="container">
+    <div class="breadcrumb-bar">
+        <a href="/">Trang chủ</a>
+        <span>/</span>
+        <a href="/don-hang-cua-toi">Đơn hàng của tôi</a>
+        <span>/</span>
+        <span>@Code</span>
+    </div>
+
+    @if (_loading)
+    {
+        <div class="state-box">
+            <div class="spinner"></div>
+            <span>Đang tải đơn hàng...</span>
+        </div>
+    }
+    else if (_order is null)
+    {
+        <div class="state-box">
+            <h3>Không tìm thấy đơn hàng</h3>
+            <p>Mã đơn hàng không đúng hoặc bạn không có quyền xem đơn này.</p>
+            <a class="btn btn-primary" href="/don-hang-cua-toi">Về danh sách đơn hàng</a>
+        </div>
+    }
+    else
+    {
+        <div class="page-header order-detail-head">
+            <div>
+                <h1>Đơn hàng @_order.Code</h1>
+                <p>Đặt lúc @_order.CreatedAt.ToLocalTime().ToString("dd/MM/yyyy HH:mm")</p>
+            </div>
+            <span class="status-pill @OrderStatusText.CssClass(_order.Status)">
+                @OrderStatusText.Text(_order.Status)
+            </span>
+        </div>
+
+        <div class="success-grid">
+            <section class="success-card">
+                <h2>Sản phẩm</h2>
+
+                <div class="checkout-items">
+                    @foreach (var item in _order.Items)
+                    {
+                        <div class="checkout-item">
+                            <div class="checkout-item-info">
+                                <strong>@item.ProductName</strong>
+                                <span>@item.Quantity × @PriceFormatter.Format(item.UnitPrice)</span>
+                            </div>
+                            <span class="checkout-item-total">@PriceFormatter.Format(item.LineTotal)</span>
+                        </div>
+                    }
+                </div>
+
+                <div class="summary-total">
+                    <span>Tổng cộng</span>
+                    <strong>@PriceFormatter.Format(_order.Total)</strong>
+                </div>
+            </section>
+
+            <section class="success-card">
+                <h2>Thông tin giao hàng</h2>
+
+                <div class="success-info">
+                    <div>
+                        <span>Người nhận</span>
+                        <strong>@_order.CustomerName</strong>
+                    </div>
+                    <div>
+                        <span>Số điện thoại</span>
+                        <strong>@_order.Phone</strong>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(_order.Email))
+                    {
+                        <div>
+                            <span>Email</span>
+                            <strong>@_order.Email</strong>
+                        </div>
+                    }
+                    <div>
+                        <span>Địa chỉ</span>
+                        <strong>@_order.Address</strong>
+                    </div>
+                    @if (!string.IsNullOrWhiteSpace(_order.Note))
+                    {
+                        <div>
+                            <span>Ghi chú</span>
+                            <strong>@_order.Note</strong>
+                        </div>
+                    }
+                    <div>
+                        <span>Thanh toán</span>
+                        <strong>Thanh toán khi nhận hàng (COD)</strong>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <div class="success-actions">
+            <a class="btn btn-primary" href="/san-pham">Tiếp tục mua sắm</a>
+            <a class="btn btn-ghost" href="/don-hang-cua-toi">← Danh sách đơn hàng</a>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter]
+    public string Code { get; set; } = string.Empty;
+
+    private Order? _order;
+    private bool _loading = true;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _loading = true;
+
+        try
+        {
+            _order = await Api.GetOrderAsync(Code);
+        }
+        catch (Exception)
+        {
+            _order = null;
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+}

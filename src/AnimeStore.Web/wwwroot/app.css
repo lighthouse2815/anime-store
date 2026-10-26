@@ -1616,3 +1616,124 @@ textarea.form-input {
     right: 0.75rem;
     top: 0.6rem;
 }
+
+/* ---------- Danh sách đơn hàng của tôi ---------- */
+.order-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-bottom: 3rem;
+}
+
+.order-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.2rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    color: var(--text);
+    text-decoration: none;
+    transition: border-color 0.2s ease, transform 0.2s ease, background 0.2s ease;
+}
+
+.order-row:hover {
+    color: var(--text);
+    border-color: rgba(255, 95, 162, 0.45);
+    background: var(--surface-2);
+    transform: translateY(-2px);
+}
+
+.order-row-main {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+}
+
+.order-code {
+    font-size: 0.98rem;
+    letter-spacing: 0.02em;
+}
+
+.order-date {
+    color: var(--muted);
+    font-size: 0.8rem;
+}
+
+.order-row-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    color: var(--muted);
+    font-size: 0.82rem;
+}
+
+.order-row-meta strong {
+    color: var(--text);
+    font-size: 0.95rem;
+}
+
+.order-row-arrow {
+    color: var(--pink);
+    font-size: 1.1rem;
+}
+
+.order-detail-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+@media (max-width: 767px) {
+    .order-row {
+        grid-template-columns: 1fr auto;
+        gap: 0.5rem 1rem;
+    }
+
+    .order-row-meta {
+        grid-column: 1 / -1;
+        flex-direction: row;
+        gap: 0.75rem;
+    }
+
+    .order-row-arrow {
+        display: none;
+    }
+}
+
+/* ---------- Trạng thái đơn hàng ---------- */
+.status-pill.status-pending {
+    background: rgba(255, 193, 7, 0.12);
+    border-color: rgba(255, 193, 7, 0.4);
+    color: #ffcf5c;
+}
+
+.status-pill.status-confirmed {
+    background: rgba(77, 214, 255, 0.12);
+    border-color: rgba(77, 214, 255, 0.4);
+    color: var(--cyan);
+}
+
+.status-pill.status-shipping {
+    background: rgba(139, 92, 246, 0.16);
+    border-color: rgba(139, 92, 246, 0.45);
+    color: #c3a8ff;
+}
+
+.status-pill.status-completed {
+    background: rgba(61, 220, 151, 0.12);
+    border-color: rgba(61, 220, 151, 0.35);
+    color: var(--green);
+}
+
+.status-pill.status-cancelled {
+    background: rgba(255, 77, 109, 0.12);
+    border-color: rgba(255, 77, 109, 0.4);
+    color: #ff8fa3;
+}
+
