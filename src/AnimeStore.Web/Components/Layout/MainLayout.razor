@@ -1,4 +1,6 @@
 ﻿@inherits LayoutComponentBase
+@implements IDisposable
+@inject CartService Cart
 
 <div class="site">
     <header class="site-header">
@@ -24,6 +26,10 @@
                         <path d="M2.5 3.5h2l2.2 11.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.2l1.4-7.2H6"></path>
                     </svg>
                     <span class="cart-label">Giỏ hàng</span>
+                    @if (Cart.TotalQuantity > 0)
+                    {
+                        <span class="cart-count">@Cart.TotalQuantity</span>
+                    }
                 </a>
             </div>
         </div>
@@ -80,3 +86,17 @@
     <a href="." class="reload">Tải lại trang</a>
     <span class="dismiss">🗙</span>
 </div>
+
+@code {
+    protected override void OnInitialized()
+    {
+        Cart.OnChange += HandleCartChanged;
+    }
+
+    private void HandleCartChanged() => InvokeAsync(StateHasChanged);
+
+    public void Dispose()
+    {
+        Cart.OnChange -= HandleCartChanged;
+    }
+}

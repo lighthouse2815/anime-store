@@ -1,5 +1,6 @@
 ﻿@page "/san-pham/{Slug}"
 @inject IStoreApiClient Api
+@inject CartService Cart
 
 <PageTitle>@(_product?.Name ?? "Sản phẩm") — AnimeStore</PageTitle>
 
@@ -104,6 +105,29 @@
                         <span>Tạm hết hàng</span>
                     }
                 </div>
+
+                <div class="buy-row">
+                    <div class="qty-control">
+                        <button type="button" @onclick="DecreaseQuantity" aria-label="Giảm số lượng">−</button>
+                        <span>@_quantity</span>
+                        <button type="button" @onclick="IncreaseQuantity" aria-label="Tăng số lượng">+</button>
+                    </div>
+
+                    <button type="button"
+                            class="btn btn-primary btn-lg"
+                            @onclick="AddToCart"
+                            disabled="@(_product.Stock <= 0)">
+                        Thêm vào giỏ hàng
+                    </button>
+                </div>
+
+                @if (_addedMessage is not null)
+                {
+                    <p class="added-note">
+                        ✓ @_addedMessage
+                        <a href="/gio-hang">Xem giỏ hàng →</a>
+                    </p>
+                }
             </div>
         </div>
 
@@ -137,6 +161,8 @@
     private IReadOnlyList<ProductSummary> _related = [];
     private bool _loading = true;
     private string? _error;
+    private int _quantity = 1;
+    private string? _addedMessage;
 
     private string ImageUrl => string.IsNullOrWhiteSpace(_product?.ImageUrl)
         ? "/images/products/placeholder.svg"
@@ -157,6 +183,8 @@
         _error = null;
         _product = null;
         _related = [];
+        _quantity = 1;
+        _addedMessage = null;
 
         try
         {
@@ -182,5 +210,36 @@
         {
             _loading = false;
         }
+    }
+
+    private void DecreaseQuantity()
+    {
+        _quantity = Math.Max(1, _quantity - 1);
+    }
+
+    private void IncreaseQuantity()
+    {
+        var max = Math.Max(1, _product?.Stock ?? 1);
+        _quantity = Math.Min(max, _quantity + 1);
+    }
+
+    private void AddToCart()
+    {
+        if (_product is null || _product.Stock <= 0)
+        {
+            return;
+        }
+
+        Cart.Add(
+            _product.Id,
+            _product.Name,
+            _product.Slug,
+            _product.Price,
+            _product.ImageUrl,
+            _product.Series,
+            _product.Stock,
+            _quantity);
+
+        _addedMessage = $"Đã thêm {_quantity} sản phẩm vào giỏ hàng.";
     }
 }

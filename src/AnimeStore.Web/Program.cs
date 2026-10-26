@@ -13,6 +13,8 @@ builder.Services.AddHttpClient<IStoreApiClient, StoreApiClient>(client =>
     client.Timeout = TimeSpan.FromSeconds(15);
 });
 
+builder.Services.AddScoped<CartService>();
+
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())
