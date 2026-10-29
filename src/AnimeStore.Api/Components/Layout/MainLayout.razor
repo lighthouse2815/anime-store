@@ -7,25 +7,21 @@
 <div class="site">
     <a class="skip-link" href="#main-content">Đến nội dung chính</a>
     <div class="store-ribbon"><span aria-hidden="true">✦</span> Mang một chút anime vào mỗi ngày <span aria-hidden="true">✦</span></div>
-    <header class="site-header">
+    <header class="site-header" @onkeydown="HandleHeaderKeyDown">
         <div class="container header-inner">
-            <a class="brand" href="/">
+            <a class="brand" href="/" @onclick="CloseMenu">
                 <span class="brand-mark" aria-hidden="true">ア</span>
                 <span class="brand-name">Anime<span>Store</span></span>
             </a>
 
-            <nav id="store-navigation" class="main-nav @(_menuOpen ? "is-open" : null)" aria-label="Điều hướng chính" @onclick="CloseMenu">
-                <NavLink href="/" Match="NavLinkMatch.All">Trang chủ</NavLink>
-                <NavLink href="/san-pham">Sản phẩm</NavLink>
-                <a href="/san-pham?category=figure-mo-hinh">Figure</a>
-                <a href="/san-pham?category=manga-light-novel">Manga</a>
-                <a href="/san-pham?category=phu-kien">Phụ kiện</a>
-            </nav>
-
-            <div class="header-actions">
-                <button class="menu-toggle" type="button" aria-label="Menu điều hướng" aria-expanded="@_menuOpen.ToString().ToLowerInvariant()" aria-controls="store-navigation" @onclick="() => _menuOpen = !_menuOpen">
-                    <span aria-hidden="true">@(_menuOpen ? "✕" : "☰")</span>
-                </button>
+            <div id="store-navigation" class="header-menu @(_menuOpen ? "is-open" : null)" @onclick="CloseMenu">
+                <nav class="main-nav" aria-label="Điều hướng chính">
+                    <NavLink href="/" Match="NavLinkMatch.All">Trang chủ</NavLink>
+                    <NavLink href="/san-pham">Sản phẩm</NavLink>
+                    <a href="/san-pham?category=figure-mo-hinh">Figure</a>
+                    <a href="/san-pham?category=manga-light-novel">Manga</a>
+                    <a href="/san-pham?category=phu-kien">Phụ kiện</a>
+                </nav>
                 <AuthorizeView>
                     <Authorized>
                         <div class="account-menu">
@@ -48,7 +44,9 @@
                         </div>
                     </NotAuthorized>
                 </AuthorizeView>
+            </div>
 
+            <div class="header-actions">
                 <a class="cart-link" href="/gio-hang" aria-label="Giỏ hàng">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <circle cx="9" cy="20" r="1.5"></circle>
@@ -61,6 +59,9 @@
                         <span class="cart-count">@Cart.TotalQuantity</span>
                     }
                 </a>
+                <button @ref="_menuToggle" class="menu-toggle" type="button" aria-label="Menu điều hướng" aria-expanded="@_menuOpen.ToString().ToLowerInvariant()" aria-controls="store-navigation" @onclick="() => _menuOpen = !_menuOpen">
+                    <span aria-hidden="true">@(_menuOpen ? "✕" : "☰")</span>
+                </button>
             </div>
         </div>
     </header>
@@ -119,8 +120,18 @@
 
 @code {
     private bool _menuOpen;
+    private ElementReference _menuToggle;
 
     private void CloseMenu() => _menuOpen = false;
+
+    private async Task HandleHeaderKeyDown(KeyboardEventArgs args)
+    {
+        if (args.Key == "Escape" && _menuOpen)
+        {
+            CloseMenu();
+            await _menuToggle.FocusAsync();
+        }
+    }
 
     protected override void OnInitialized()
     {
