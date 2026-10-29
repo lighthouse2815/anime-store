@@ -34,6 +34,7 @@ builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<AuthenticationStateProvider>(sp => sp.GetRequiredService<AuthService>());
 builder.Services.AddScoped<CartService>();
 
+builder.Services.AddControllers();
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddSingleton<JwtTokenService>();
 builder.Services.AddOpenApi();
@@ -113,9 +114,9 @@ app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode()
     .AllowAnonymous();
 
+app.MapControllers();
+
 app.MapGroup("/api")
-    .MapProductEndpoints()
-    .MapCategoryEndpoints()
     .MapOrderEndpoints()
     .MapAuthEndpoints();
 

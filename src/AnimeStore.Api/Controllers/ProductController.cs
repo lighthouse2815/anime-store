@@ -1,28 +1,19 @@
+using Microsoft.AspNetCore.Mvc;
 using AnimeStore.Api.Contracts;
 using AnimeStore.Api.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace AnimeStore.Api.Endpoints;
+namespace AnimeStore.Api.Controllers;
 
-public static class ProductEndpoints
+[ApiController]
+[Route("api/products")]
+[Tags("Sản phẩm")]
+public class ProductController : ControllerBase
 {
-    public static RouteGroupBuilder MapProductEndpoints(this RouteGroupBuilder group)
-    {
-        var products = group.MapGroup("/products").WithTags("Sản phẩm");
-
-        products.MapGet("", GetProducts)
-            .WithName("GetProducts")
-            .WithSummary("Lấy danh sách sản phẩm có tìm kiếm, lọc và phân trang");
-
-        products.MapGet("/{slug}", GetProductBySlug)
-            .WithName("GetProductBySlug")
-            .WithSummary("Lấy chi tiết sản phẩm theo slug");
-
-        return group;
-    }
-
-    private static async Task<IResult> GetProducts(
-        AnimeStoreDbContext db,
+    [HttpGet("", Name = "GetProducts")]
+    [EndpointSummary("Lấy danh sách sản phẩm có tìm kiếm, lọc và phân trang")]
+    public async Task<IActionResult> GetProducts(
+        [FromServices] AnimeStoreDbContext db,
         string? search,
         string? category,
         bool? featured,
@@ -78,12 +69,14 @@ public static class ProductEndpoints
                 p.Category.Slug))
             .ToListAsync(cancellationToken);
 
-        return Results.Ok(new PagedResult<ProductSummaryDto>(items, page, pageSize, totalItems));
+        return Ok(new PagedResult<ProductSummaryDto>(items, page, pageSize, totalItems));
     }
 
-    private static async Task<IResult> GetProductBySlug(
+    [HttpGet("{slug}", Name = "GetProductBySlug")]
+    [EndpointSummary("Lấy chi tiết sản phẩm theo slug")]
+    public async Task<IActionResult> GetProductBySlug(
         string slug,
-        AnimeStoreDbContext db,
+        [FromServices] AnimeStoreDbContext db,
         CancellationToken cancellationToken)
     {
         var normalizedSlug = slug.Trim().ToLowerInvariant();
@@ -109,7 +102,7 @@ public static class ProductEndpoints
             .FirstOrDefaultAsync(cancellationToken);
 
         return product is null
-            ? Results.NotFound(new { message = "Không tìm thấy sản phẩm." })
-            : Results.Ok(product);
+            ? NotFound(new { message = "Không tìm thấy sản phẩm." })
+            : Ok(product);
     }
 }

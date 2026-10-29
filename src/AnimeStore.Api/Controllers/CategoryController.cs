@@ -1,23 +1,19 @@
+using Microsoft.AspNetCore.Mvc;
 using AnimeStore.Api.Contracts;
 using AnimeStore.Api.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace AnimeStore.Api.Endpoints;
+namespace AnimeStore.Api.Controllers;
 
-public static class CategoryEndpoints
+[ApiController]
+[Route("api/categories")]
+[Tags("Danh mục")]
+public class CategoryController : ControllerBase
 {
-    public static RouteGroupBuilder MapCategoryEndpoints(this RouteGroupBuilder group)
-    {
-        group.MapGet("/categories", GetCategories)
-            .WithTags("Danh mục")
-            .WithName("GetCategories")
-            .WithSummary("Lấy danh sách danh mục kèm số lượng sản phẩm");
-
-        return group;
-    }
-
-    private static async Task<IResult> GetCategories(
-        AnimeStoreDbContext db,
+    [HttpGet("", Name = "GetCategories")]
+    [EndpointSummary("Lấy danh sách danh mục kèm số lượng sản phẩm")]
+    public async Task<IActionResult> GetCategories(
+        [FromServices] AnimeStoreDbContext db,
         CancellationToken cancellationToken)
     {
         var categories = await db.Categories
@@ -32,6 +28,6 @@ public static class CategoryEndpoints
                 c.Products.Count(p => p.IsActive)))
             .ToListAsync(cancellationToken);
 
-        return Results.Ok(categories);
+        return Ok(categories);
     }
 }
