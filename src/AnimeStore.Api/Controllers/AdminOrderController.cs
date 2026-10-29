@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using AnimeStore.Api.Contracts;
 using AnimeStore.Api.Entities;
 using AnimeStore.Api.Data;
@@ -5,31 +7,18 @@ using AnimeStore.Api.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
-namespace AnimeStore.Api.Endpoints;
+namespace AnimeStore.Api.Controllers;
 
-public static class AdminOrderEndpoints
+[ApiController]
+[Authorize(Policy = "Admin")]
+[Route("api/admin/orders")]
+[Tags("Quản trị đơn hàng")]
+public class AdminOrderController : ControllerBase
 {
-    public static RouteGroupBuilder MapAdminOrderEndpoints(this RouteGroupBuilder group)
-    {
-        var orders = group.MapGroup("/orders").WithTags("Quản trị đơn hàng");
-
-        orders.MapGet("", GetOrders)
-            .WithName("AdminGetOrders")
-            .WithSummary("Danh sách đơn hàng có lọc theo trạng thái và tìm kiếm");
-
-        orders.MapGet("/{id:int}", GetOrder)
-            .WithName("AdminGetOrder")
-            .WithSummary("Chi tiết đơn hàng");
-
-        orders.MapPatch("/{id:int}/status", UpdateStatus)
-            .WithName("AdminUpdateOrderStatus")
-            .WithSummary("Cập nhật trạng thái đơn hàng");
-
-        return group;
-    }
-
-    private static async Task<IResult> GetOrders(
-        AnimeStoreDbContext db,
+    [HttpGet("", Name = "AdminGetOrders")]
+    [EndpointSummary("Danh sách đơn hàng có lọc theo trạng thái và tìm kiếm")]
+    public async Task<IActionResult> GetOrders(
+        [FromServices] AnimeStoreDbContext db,
         string? status,
         string? search,
         int page = 1,
@@ -73,13 +62,15 @@ public static class AdminOrderEndpoints
                 o.Items.Count))
             .ToListAsync(cancellationToken);
 
-        return Results.Ok(new PagedResult<AdminOrderSummaryDto>(items, page, pageSize, totalItems));
+        return Ok(new PagedResult<AdminOrderSummaryDto>(items, page, pageSize, totalItems));
     }
 
-    private static async Task<IResult> GetOrder(
+    [HttpGet("{id:int}", Name = "AdminGetOrder")]
+    [EndpointSummary("Chi tiết đơn hàng")]
+    public async Task<IActionResult> GetOrder(
         int id,
-        AnimeStoreDbContext db,
-        UserManager<ApplicationUser> userManager,
+        [FromServices] AnimeStoreDbContext db,
+        [FromServices] UserManager<ApplicationUser> userManager,
         CancellationToken cancellationToken)
     {
         var order = await db.Orders
@@ -108,7 +99,7 @@ public static class AdminOrderEndpoints
 
         if (order is null)
         {
-            return Results.NotFound();
+            return NotFound();
         }
 
         var userId = await db.Orders
@@ -126,22 +117,24 @@ public static class AdminOrderEndpoints
             }
         }
 
-        return Results.Ok(order);
+        return Ok(order);
     }
 
-    private static async Task<IResult> UpdateStatus(
+    [HttpPatch("{id:int}/status", Name = "AdminUpdateOrderStatus")]
+    [EndpointSummary("Cập nhật trạng thái đơn hàng")]
+    public async Task<IActionResult> UpdateStatus(
         int id,
         UpdateOrderStatusRequest request,
-        AnimeStoreDbContext db,
+        [FromServices] AnimeStoreDbContext db,
         CancellationToken cancellationToken)
     {
         if (!Enum.TryParse<OrderStatus>(request.Status, ignoreCase: true, out var newStatus) ||
             !Enum.IsDefined(newStatus))
         {
-            return Results.ValidationProblem(new Dictionary<string, string[]>
+            return ValidationProblem(new ValidationProblemDetails(new Dictionary<string, string[]>
             {
                 [nameof(request.Status)] = ["Trạng thái không hợp lệ."],
-            });
+            }));
         }
 
         var order = await db.Orders
@@ -150,12 +143,12 @@ public static class AdminOrderEndpoints
 
         if (order is null)
         {
-            return Results.NotFound();
+            return NotFound();
         }
 
         if (order.Status == newStatus)
         {
-            return Results.Ok(new { order.Id, order.Status });
+            return Ok(new { order.Id, order.Status });
         }
 
         var wasCancelled = order.Status == OrderStatus.Cancelled;
@@ -189,7 +182,7 @@ public static class AdminOrderEndpoints
             {
                 if (!products.TryGetValue(item.ProductId, out var product))
                 {
-                    return Results.Conflict(new
+                    return Conflict(new
                     {
                         message = $"Sản phẩm “{item.ProductName}” không còn tồn tại để mở lại đơn.",
                     });
@@ -197,7 +190,7 @@ public static class AdminOrderEndpoints
 
                 if (product.Stock < item.Quantity)
                 {
-                    return Results.Conflict(new
+                    return Conflict(new
                     {
                         message = $"Sản phẩm “{item.ProductName}” chỉ còn {product.Stock} sản phẩm, không đủ để mở lại đơn.",
                     });
@@ -213,6 +206,6 @@ public static class AdminOrderEndpoints
         order.Status = newStatus;
         await db.SaveChangesAsync(cancellationToken);
 
-        return Results.Ok(new { order.Id, Status = order.Status.ToString() });
+        return Ok(new { order.Id, Status = order.Status.ToString() });
     }
 }

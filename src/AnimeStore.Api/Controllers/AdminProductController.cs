@@ -1,56 +1,28 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using AnimeStore.Api.Contracts;
 using AnimeStore.Api.Helpers;
 using AnimeStore.Api.Entities;
 using AnimeStore.Api.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace AnimeStore.Api.Endpoints;
+namespace AnimeStore.Api.Controllers;
 
-public static class AdminProductEndpoints
+[ApiController]
+[Authorize(Policy = "Admin")]
+[Route("api/admin/products")]
+[Tags("Quản trị sản phẩm")]
+public class AdminProductController : ControllerBase
 {
     private const long MaxImageBytes = 5 * 1024 * 1024;
 
     private static readonly HashSet<string> AllowedExtensions =
         new(StringComparer.OrdinalIgnoreCase) { ".jpg", ".jpeg", ".png", ".webp", ".gif", ".svg" };
 
-    public static RouteGroupBuilder MapAdminProductEndpoints(this RouteGroupBuilder group)
-    {
-        var products = group.MapGroup("/products").WithTags("Quản trị sản phẩm");
-
-        products.MapGet("", GetProducts)
-            .WithName("AdminGetProducts")
-            .WithSummary("Danh sách sản phẩm cho quản trị (gồm cả ngừng bán)");
-
-        products.MapGet("/{id:int}", GetProduct)
-            .WithName("AdminGetProduct")
-            .WithSummary("Chi tiết sản phẩm theo id");
-
-        products.MapPost("", CreateProduct)
-            .WithName("AdminCreateProduct")
-            .WithSummary("Thêm sản phẩm mới");
-
-        products.MapPut("/{id:int}", UpdateProduct)
-            .WithName("AdminUpdateProduct")
-            .WithSummary("Cập nhật sản phẩm");
-
-        products.MapPatch("/{id:int}/stock", UpdateStock)
-            .WithName("AdminUpdateStock")
-            .WithSummary("Cập nhật nhanh tồn kho");
-
-        products.MapDelete("/{id:int}", DeleteProduct)
-            .WithName("AdminDeleteProduct")
-            .WithSummary("Ngừng bán sản phẩm (xoá mềm)");
-
-        products.MapPost("/image", UploadImage)
-            .DisableAntiforgery()
-            .WithName("AdminUploadProductImage")
-            .WithSummary("Tải ảnh sản phẩm lên thư mục wwwroot/uploads");
-
-        return group;
-    }
-
-    private static async Task<IResult> GetProducts(
-        AnimeStoreDbContext db,
+    [HttpGet("", Name = "AdminGetProducts")]
+    [EndpointSummary("Danh sách sản phẩm cho quản trị (gồm cả ngừng bán)")]
+    public async Task<IActionResult> GetProducts(
+        [FromServices] AnimeStoreDbContext db,
         string? search,
         int? categoryId,
         bool? active,
@@ -90,12 +62,14 @@ public static class AdminProductEndpoints
             .Select(ToDto)
             .ToListAsync(cancellationToken);
 
-        return Results.Ok(new PagedResult<AdminProductDto>(items, page, pageSize, totalItems));
+        return Ok(new PagedResult<AdminProductDto>(items, page, pageSize, totalItems));
     }
 
-    private static async Task<IResult> GetProduct(
+    [HttpGet("{id:int}", Name = "AdminGetProduct")]
+    [EndpointSummary("Chi tiết sản phẩm theo id")]
+    public async Task<IActionResult> GetProduct(
         int id,
-        AnimeStoreDbContext db,
+        [FromServices] AnimeStoreDbContext db,
         CancellationToken cancellationToken)
     {
         var product = await db.Products
@@ -104,27 +78,29 @@ public static class AdminProductEndpoints
             .Select(ToDto)
             .FirstOrDefaultAsync(cancellationToken);
 
-        return product is null ? Results.NotFound() : Results.Ok(product);
+        return product is null ? NotFound() : Ok(product);
     }
 
-    private static async Task<IResult> CreateProduct(
+    [HttpPost("", Name = "AdminCreateProduct")]
+    [EndpointSummary("Thêm sản phẩm mới")]
+    public async Task<IActionResult> CreateProduct(
         ProductUpsertRequest request,
-        AnimeStoreDbContext db,
+        [FromServices] AnimeStoreDbContext db,
         CancellationToken cancellationToken)
     {
         var errors = Validate(request);
 
         if (errors.Count > 0)
         {
-            return Results.ValidationProblem(errors);
+            return ValidationProblem(new ValidationProblemDetails(errors));
         }
 
         if (!await db.Categories.AnyAsync(c => c.Id == request.CategoryId, cancellationToken))
         {
-            return Results.ValidationProblem(new Dictionary<string, string[]>
+            return ValidationProblem(new ValidationProblemDetails(new Dictionary<string, string[]>
             {
                 [nameof(request.CategoryId)] = ["Danh mục không tồn tại."],
-            });
+            }));
         }
 
         var slug = string.IsNullOrWhiteSpace(request.Slug)
@@ -138,7 +114,7 @@ public static class AdminProductEndpoints
 
         if (await db.Products.AnyAsync(p => p.Slug == slug, cancellationToken))
         {
-            return Results.Conflict(new { message = $"Slug “{slug}” đã được dùng cho sản phẩm khác." });
+            return Conflict(new { message = $"Slug “{slug}” đã được dùng cho sản phẩm khác." });
         }
 
         var product = new Product
@@ -167,35 +143,37 @@ public static class AdminProductEndpoints
             .Select(ToDto)
             .FirstAsync(cancellationToken);
 
-        return Results.Created($"/api/admin/products/{product.Id}", created);
+        return Created($"/api/admin/products/{product.Id}", created);
     }
 
-    private static async Task<IResult> UpdateProduct(
+    [HttpPut("{id:int}", Name = "AdminUpdateProduct")]
+    [EndpointSummary("Cập nhật sản phẩm")]
+    public async Task<IActionResult> UpdateProduct(
         int id,
         ProductUpsertRequest request,
-        AnimeStoreDbContext db,
+        [FromServices] AnimeStoreDbContext db,
         CancellationToken cancellationToken)
     {
         var product = await db.Products.FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
 
         if (product is null)
         {
-            return Results.NotFound();
+            return NotFound();
         }
 
         var errors = Validate(request);
 
         if (errors.Count > 0)
         {
-            return Results.ValidationProblem(errors);
+            return ValidationProblem(new ValidationProblemDetails(errors));
         }
 
         if (!await db.Categories.AnyAsync(c => c.Id == request.CategoryId, cancellationToken))
         {
-            return Results.ValidationProblem(new Dictionary<string, string[]>
+            return ValidationProblem(new ValidationProblemDetails(new Dictionary<string, string[]>
             {
                 [nameof(request.CategoryId)] = ["Danh mục không tồn tại."],
-            });
+            }));
         }
 
         var slug = string.IsNullOrWhiteSpace(request.Slug)
@@ -209,7 +187,7 @@ public static class AdminProductEndpoints
 
         if (await db.Products.AnyAsync(p => p.Slug == slug && p.Id != id, cancellationToken))
         {
-            return Results.Conflict(new { message = $"Slug “{slug}” đã được dùng cho sản phẩm khác." });
+            return Conflict(new { message = $"Slug “{slug}” đã được dùng cho sản phẩm khác." });
         }
 
         product.Name = request.Name.Trim();
@@ -233,74 +211,80 @@ public static class AdminProductEndpoints
             .Select(ToDto)
             .FirstAsync(cancellationToken);
 
-        return Results.Ok(updated);
+        return Ok(updated);
     }
 
-    private static async Task<IResult> UpdateStock(
+    [HttpPatch("{id:int}/stock", Name = "AdminUpdateStock")]
+    [EndpointSummary("Cập nhật nhanh tồn kho")]
+    public async Task<IActionResult> UpdateStock(
         int id,
         UpdateStockRequest request,
-        AnimeStoreDbContext db,
+        [FromServices] AnimeStoreDbContext db,
         CancellationToken cancellationToken)
     {
         if (request.Stock < 0)
         {
-            return Results.ValidationProblem(new Dictionary<string, string[]>
+            return ValidationProblem(new ValidationProblemDetails(new Dictionary<string, string[]>
             {
                 [nameof(request.Stock)] = ["Tồn kho không được âm."],
-            });
+            }));
         }
 
         var product = await db.Products.FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
 
         if (product is null)
         {
-            return Results.NotFound();
+            return NotFound();
         }
 
         product.Stock = request.Stock;
         await db.SaveChangesAsync(cancellationToken);
 
-        return Results.Ok(new { product.Id, product.Stock });
+        return Ok(new { product.Id, product.Stock });
     }
 
-    private static async Task<IResult> DeleteProduct(
+    [HttpDelete("{id:int}", Name = "AdminDeleteProduct")]
+    [EndpointSummary("Ngừng bán sản phẩm (xoá mềm)")]
+    public async Task<IActionResult> DeleteProduct(
         int id,
-        AnimeStoreDbContext db,
+        [FromServices] AnimeStoreDbContext db,
         CancellationToken cancellationToken)
     {
         var product = await db.Products.FirstOrDefaultAsync(p => p.Id == id, cancellationToken);
 
         if (product is null)
         {
-            return Results.NotFound();
+            return NotFound();
         }
 
         product.IsActive = false;
         await db.SaveChangesAsync(cancellationToken);
 
-        return Results.NoContent();
+        return NoContent();
     }
 
-    private static async Task<IResult> UploadImage(
-        IFormFile file,
-        IWebHostEnvironment environment,
+    [HttpPost("image", Name = "AdminUploadProductImage")]
+    [EndpointSummary("Tải ảnh sản phẩm lên thư mục wwwroot/uploads")]
+    public async Task<IActionResult> UploadImage(
+        [FromForm] IFormFile file,
+        [FromServices] IWebHostEnvironment environment,
         CancellationToken cancellationToken)
     {
         if (file.Length == 0)
         {
-            return Results.BadRequest(new { message = "File ảnh rỗng." });
+            return BadRequest(new { message = "File ảnh rỗng." });
         }
 
         if (file.Length > MaxImageBytes)
         {
-            return Results.BadRequest(new { message = "Ảnh không được lớn hơn 5 MB." });
+            return BadRequest(new { message = "Ảnh không được lớn hơn 5 MB." });
         }
 
         var extension = Path.GetExtension(file.FileName);
 
         if (string.IsNullOrWhiteSpace(extension) || !AllowedExtensions.Contains(extension))
         {
-            return Results.BadRequest(new
+            return BadRequest(new
             {
                 message = "Chỉ hỗ trợ ảnh .jpg, .jpeg, .png, .webp, .gif hoặc .svg.",
             });
@@ -308,7 +292,7 @@ public static class AdminProductEndpoints
 
         if (!file.ContentType.StartsWith("image/", StringComparison.OrdinalIgnoreCase))
         {
-            return Results.BadRequest(new { message = "File tải lên không phải là ảnh." });
+            return BadRequest(new { message = "File tải lên không phải là ảnh." });
         }
 
         var webRoot = environment.WebRootPath
@@ -320,12 +304,12 @@ public static class AdminProductEndpoints
         var fileName = $"{DateTime.UtcNow:yyyyMMddHHmmss}-{Guid.NewGuid().ToString("N")[..8]}{extension.ToLowerInvariant()}";
         var destination = Path.Combine(uploadFolder, fileName);
 
-        await using (var stream = File.Create(destination))
+        await using (var stream = System.IO.File.Create(destination))
         {
             await file.CopyToAsync(stream, cancellationToken);
         }
 
-        return Results.Ok(new UploadImageResponse($"/uploads/{fileName}"));
+        return Ok(new UploadImageResponse($"/uploads/{fileName}"));
     }
 
     private static Dictionary<string, string[]> Validate(ProductUpsertRequest request)

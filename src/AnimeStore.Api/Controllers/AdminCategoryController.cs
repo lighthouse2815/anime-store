@@ -1,38 +1,23 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using AnimeStore.Api.Contracts;
 using AnimeStore.Api.Helpers;
 using AnimeStore.Api.Entities;
 using AnimeStore.Api.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace AnimeStore.Api.Endpoints;
+namespace AnimeStore.Api.Controllers;
 
-public static class AdminCategoryEndpoints
+[ApiController]
+[Authorize(Policy = "Admin")]
+[Route("api/admin/categories")]
+[Tags("Quản trị danh mục")]
+public class AdminCategoryController : ControllerBase
 {
-    public static RouteGroupBuilder MapAdminCategoryEndpoints(this RouteGroupBuilder group)
-    {
-        var categories = group.MapGroup("/categories").WithTags("Quản trị danh mục");
-
-        categories.MapGet("", GetCategories)
-            .WithName("AdminGetCategories")
-            .WithSummary("Danh sách danh mục cho quản trị");
-
-        categories.MapPost("", CreateCategory)
-            .WithName("AdminCreateCategory")
-            .WithSummary("Thêm danh mục mới");
-
-        categories.MapPut("/{id:int}", UpdateCategory)
-            .WithName("AdminUpdateCategory")
-            .WithSummary("Cập nhật danh mục");
-
-        categories.MapDelete("/{id:int}", DeleteCategory)
-            .WithName("AdminDeleteCategory")
-            .WithSummary("Xoá danh mục khi chưa có sản phẩm");
-
-        return group;
-    }
-
-    private static async Task<IResult> GetCategories(
-        AnimeStoreDbContext db,
+    [HttpGet("", Name = "AdminGetCategories")]
+    [EndpointSummary("Danh sách danh mục cho quản trị")]
+    public async Task<IActionResult> GetCategories(
+        [FromServices] AnimeStoreDbContext db,
         CancellationToken cancellationToken)
     {
         var categories = await db.Categories
@@ -48,19 +33,21 @@ public static class AdminCategoryEndpoints
                 c.Products.Count))
             .ToListAsync(cancellationToken);
 
-        return Results.Ok(categories);
+        return Ok(categories);
     }
 
-    private static async Task<IResult> CreateCategory(
+    [HttpPost("", Name = "AdminCreateCategory")]
+    [EndpointSummary("Thêm danh mục mới")]
+    public async Task<IActionResult> CreateCategory(
         CategoryUpsertRequest request,
-        AnimeStoreDbContext db,
+        [FromServices] AnimeStoreDbContext db,
         CancellationToken cancellationToken)
     {
         var errors = Validate(request);
 
         if (errors.Count > 0)
         {
-            return Results.ValidationProblem(errors);
+            return ValidationProblem(new ValidationProblemDetails(errors));
         }
 
         var slug = string.IsNullOrWhiteSpace(request.Slug)
@@ -74,7 +61,7 @@ public static class AdminCategoryEndpoints
 
         if (await db.Categories.AnyAsync(c => c.Slug == slug, cancellationToken))
         {
-            return Results.Conflict(new { message = $"Slug “{slug}” đã được dùng cho danh mục khác." });
+            return Conflict(new { message = $"Slug “{slug}” đã được dùng cho danh mục khác." });
         }
 
         var category = new Category
@@ -88,7 +75,7 @@ public static class AdminCategoryEndpoints
         db.Categories.Add(category);
         await db.SaveChangesAsync(cancellationToken);
 
-        return Results.Created(
+        return Created(
             $"/api/admin/categories/{category.Id}",
             new AdminCategoryDto(
                 category.Id,
@@ -99,24 +86,26 @@ public static class AdminCategoryEndpoints
                 0));
     }
 
-    private static async Task<IResult> UpdateCategory(
+    [HttpPut("{id:int}", Name = "AdminUpdateCategory")]
+    [EndpointSummary("Cập nhật danh mục")]
+    public async Task<IActionResult> UpdateCategory(
         int id,
         CategoryUpsertRequest request,
-        AnimeStoreDbContext db,
+        [FromServices] AnimeStoreDbContext db,
         CancellationToken cancellationToken)
     {
         var category = await db.Categories.FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
 
         if (category is null)
         {
-            return Results.NotFound();
+            return NotFound();
         }
 
         var errors = Validate(request);
 
         if (errors.Count > 0)
         {
-            return Results.ValidationProblem(errors);
+            return ValidationProblem(new ValidationProblemDetails(errors));
         }
 
         var slug = string.IsNullOrWhiteSpace(request.Slug)
@@ -130,7 +119,7 @@ public static class AdminCategoryEndpoints
 
         if (await db.Categories.AnyAsync(c => c.Slug == slug && c.Id != id, cancellationToken))
         {
-            return Results.Conflict(new { message = $"Slug “{slug}” đã được dùng cho danh mục khác." });
+            return Conflict(new { message = $"Slug “{slug}” đã được dùng cho danh mục khác." });
         }
 
         category.Name = request.Name.Trim();
@@ -142,7 +131,7 @@ public static class AdminCategoryEndpoints
 
         var productCount = await db.Products.CountAsync(p => p.CategoryId == id, cancellationToken);
 
-        return Results.Ok(new AdminCategoryDto(
+        return Ok(new AdminCategoryDto(
             category.Id,
             category.Name,
             category.Slug,
@@ -151,23 +140,25 @@ public static class AdminCategoryEndpoints
             productCount));
     }
 
-    private static async Task<IResult> DeleteCategory(
+    [HttpDelete("{id:int}", Name = "AdminDeleteCategory")]
+    [EndpointSummary("Xoá danh mục khi chưa có sản phẩm")]
+    public async Task<IActionResult> DeleteCategory(
         int id,
-        AnimeStoreDbContext db,
+        [FromServices] AnimeStoreDbContext db,
         CancellationToken cancellationToken)
     {
         var category = await db.Categories.FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
 
         if (category is null)
         {
-            return Results.NotFound();
+            return NotFound();
         }
 
         var productCount = await db.Products.CountAsync(p => p.CategoryId == id, cancellationToken);
 
         if (productCount > 0)
         {
-            return Results.Conflict(new
+            return Conflict(new
             {
                 message = $"Danh mục đang có {productCount} sản phẩm. Hãy chuyển hoặc xoá sản phẩm trước.",
             });
@@ -176,7 +167,7 @@ public static class AdminCategoryEndpoints
         db.Categories.Remove(category);
         await db.SaveChangesAsync(cancellationToken);
 
-        return Results.NoContent();
+        return NoContent();
     }
 
     private static Dictionary<string, string[]> Validate(CategoryUpsertRequest request)

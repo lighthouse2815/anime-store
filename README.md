@@ -7,7 +7,7 @@ Cửa hàng bán figure, manga, light novel và phụ kiện anime, xây dựng 
 | Thành phần | Công nghệ |
 | --- | --- |
 | Frontend | Blazor Web App (.NET 10, Interactive Server) |
-| Backend | ASP.NET Core Minimal API |
+| Backend | ASP.NET Core API Controllers |
 | Xác thực | ASP.NET Core Identity + JWT Bearer |
 | ORM | Entity Framework Core 10 |
 | Database | PostgreSQL 17 (Npgsql) |
@@ -19,7 +19,7 @@ Cửa hàng bán figure, manga, light novel và phụ kiện anime, xây dựng 
 src/
 └── AnimeStore.Api/             # Blazor, API, entity, Identity, DbContext và migration
     ├── Components/             # Trang và thành phần giao diện Blazor
-    ├── Endpoints/              # Các endpoint API
+    ├── Controllers/            # Các API controller
     ├── Data/                   # DbContext và migration
     ├── Entities/               # Entity sản phẩm, danh mục và đơn hàng
     ├── Services/               # Các dịch vụ giao diện và API

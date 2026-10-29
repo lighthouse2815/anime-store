@@ -1,5 +1,4 @@
 using System.Text;
-using AnimeStore.Api.Endpoints;
 using AnimeStore.Api.Services;
 using AnimeStore.Api.Data;
 using AnimeStore.Api.Identity;
@@ -115,12 +114,6 @@ app.MapRazorComponents<App>()
     .AllowAnonymous();
 
 app.MapControllers();
-
-app.MapGroup("/api/admin")
-    .MapAdminProductEndpoints()
-    .MapAdminCategoryEndpoints()
-    .MapAdminOrderEndpoints()
-    .RequireAuthorization("Admin");
 
 app.Run();
 
