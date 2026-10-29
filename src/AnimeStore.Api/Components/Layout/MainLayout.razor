@@ -5,6 +5,8 @@
 @inject NavigationManager Navigation
 
 <div class="site">
+    <a class="skip-link" href="#main-content">Đến nội dung chính</a>
+    <div class="store-ribbon"><span aria-hidden="true">✦</span> Mang một chút anime vào mỗi ngày <span aria-hidden="true">✦</span></div>
     <header class="site-header">
         <div class="container header-inner">
             <a class="brand" href="/">
@@ -12,7 +14,7 @@
                 <span class="brand-name">Anime<span>Store</span></span>
             </a>
 
-            <nav class="main-nav" aria-label="Điều hướng chính">
+            <nav id="store-navigation" class="main-nav @(_menuOpen ? "is-open" : null)" aria-label="Điều hướng chính" @onclick="CloseMenu">
                 <NavLink href="/" Match="NavLinkMatch.All">Trang chủ</NavLink>
                 <NavLink href="/san-pham">Sản phẩm</NavLink>
                 <a href="/san-pham?category=figure-mo-hinh">Figure</a>
@@ -21,6 +23,9 @@
             </nav>
 
             <div class="header-actions">
+                <button class="menu-toggle" type="button" aria-label="Menu điều hướng" aria-expanded="@_menuOpen.ToString().ToLowerInvariant()" aria-controls="store-navigation" @onclick="() => _menuOpen = !_menuOpen">
+                    <span aria-hidden="true">@(_menuOpen ? "✕" : "☰")</span>
+                </button>
                 <AuthorizeView>
                     <Authorized>
                         <div class="account-menu">
@@ -60,7 +65,7 @@
         </div>
     </header>
 
-    <main class="site-main">
+    <main id="main-content" class="site-main" tabindex="-1">
         @Body
     </main>
 
@@ -113,6 +118,10 @@
 </div>
 
 @code {
+    private bool _menuOpen;
+
+    private void CloseMenu() => _menuOpen = false;
+
     protected override void OnInitialized()
     {
         Cart.OnChange += HandleCartChanged;

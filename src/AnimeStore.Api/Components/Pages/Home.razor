@@ -3,45 +3,59 @@
 
 <PageTitle>AnimeStore — Figure, manga &amp; phụ kiện anime chính hãng</PageTitle>
 
+<div class="storefront-home">
 <section class="hero container">
     <div class="hero-content">
-        <span class="hero-badge">✨ Bộ sưu tập mùa thu 2026</span>
-        <h1>Mang thế giới anime <span class="text-gradient">về căn phòng của bạn</span></h1>
+        <span class="hero-badge"><span class="live-dot" aria-hidden="true"></span> Dành cho những tâm hồn mê anime</span>
+        <div class="hero-eyebrow">YOUR WORLD. YOUR COLLECTION.</div>
+        <h1>Mang thế giới anime <span class="text-gradient">về căn phòng của bạn</span><span class="hero-period">.</span></h1>
         <p>
             Figure giới hạn, manga chính hãng và phụ kiện độc đáo từ những bộ anime yêu thích.
             Mỗi sản phẩm đều được tuyển chọn kỹ càng bởi những người thật sự yêu 2D.
         </p>
 
         <div class="hero-actions">
-            <a class="btn btn-primary btn-lg" href="/san-pham">Khám phá cửa hàng</a>
+            <a class="btn btn-primary btn-lg" href="/san-pham">Khám phá cửa hàng <span aria-hidden="true">↗</span></a>
             <a class="btn btn-ghost btn-lg" href="/san-pham?featured=true">Sản phẩm nổi bật</a>
         </div>
 
         <div class="hero-stats">
             <div class="hero-stat">
-                <strong>500+</strong>
-                <span>Sản phẩm chính hãng</span>
+                <strong>Figure &amp; manga</strong>
+                <span>Cho bộ sưu tập của bạn</span>
             </div>
             <div class="hero-stat">
-                <strong>4.9/5</strong>
-                <span>Đánh giá từ khách hàng</span>
+                <strong>Đậm chất anime</strong>
+                <span>Từng món đồ, một câu chuyện</span>
             </div>
             <div class="hero-stat">
                 <strong>Toàn quốc</strong>
-                <span>Giao hàng nhanh 2–4 ngày</span>
+                <span>Giao hàng đến tận tay</span>
             </div>
         </div>
     </div>
 
     <div class="hero-art">
-        <img src="/images/hero.svg" alt="Bộ sưu tập figure anime" width="460" height="520" />
+        <div class="hero-orbit" aria-hidden="true"></div>
+        <span class="hero-spark spark-one" aria-hidden="true">✦</span>
+        <span class="hero-spark spark-two" aria-hidden="true">✧</span>
+        <div class="hero-scene">
+            <img src="/images/hero.svg" alt="Thế giới anime giữa bầu trời neon và thành phố về đêm" width="460" height="520" fetchpriority="high" />
+            <div class="scene-caption"><span>アニメの世界</span><span>ANIME IS A LIFESTYLE ↗</span></div>
+        </div>
+        <a class="floating-collectible" href="/san-pham?category=figure-mo-hinh">
+            <img src="/images/products/gojo.svg" alt="" width="80" height="96" />
+            <span><small>GÓC SƯU TẦM</small><strong>Find your favorite.</strong><span>Khám phá figure ↗</span></span>
+        </a>
+        <div class="floating-note"><span aria-hidden="true">✦</span> Một chút anime.<br />Rất nhiều niềm vui.</div>
     </div>
 </section>
 
 <section class="section container">
     <div class="section-head">
         <div>
-            <h2>Danh mục nổi bật</h2>
+            <span class="section-eyebrow">01 / KHÁM PHÁ THẾ GIỚI CỦA BẠN</span>
+            <h2>Bắt đầu từ <span>điều bạn thích.</span></h2>
             <p>Chọn thế giới mà bạn muốn bước vào.</p>
         </div>
         <a class="section-link" href="/san-pham">Xem tất cả →</a>
@@ -66,10 +80,11 @@
         <div class="category-grid">
             @foreach (var category in _categories)
             {
-                <a class="category-card" href="@($"/san-pham?category={category.Slug}")">
+                <a class="category-card" data-category="@category.Slug" href="@($"/san-pham?category={category.Slug}")">
                     <span class="category-icon">@GetIcon(category.Slug)</span>
                     <h3>@category.Name</h3>
                     <span>@category.ProductCount sản phẩm</span>
+                    <span class="category-arrow" aria-hidden="true">↗</span>
                 </a>
             }
         </div>
@@ -79,7 +94,8 @@
 <section class="section container">
     <div class="section-head">
         <div>
-            <h2>Sản phẩm nổi bật</h2>
+            <span class="section-eyebrow">02 / ĐIỂM NHẤN CHO BỘ SƯU TẬP</span>
+            <h2>Những món đồ <span>khó rời mắt.</span></h2>
             <p>Những món đồ được săn đón nhất tuần này.</p>
         </div>
         <a class="section-link" href="/san-pham?featured=true">Xem tất cả →</a>
@@ -120,12 +136,15 @@
 <section class="container">
     <div class="promo">
         <div>
-            <h2>Thành viên mới nhận ngay <span class="text-gradient">mã giảm 10%</span></h2>
-            <p>Đăng ký nhận tin để không bỏ lỡ figure giới hạn và đợt giảm giá theo mùa.</p>
+            <span class="section-eyebrow">MAKE ROOM FOR YOUR NEXT FAVORITE</span>
+            <h2>Một góc nhỏ.<br /><span class="text-gradient">Cả thế giới bạn yêu.</span></h2>
+            <p>Tìm món đồ tiếp theo cho góc anime mang dấu ấn của riêng bạn.</p>
         </div>
         <a class="btn btn-primary btn-lg" href="/san-pham">Mua sắm ngay</a>
     </div>
 </section>
+
+</div>
 
 @code {
     private IReadOnlyList<Category> _categories = [];

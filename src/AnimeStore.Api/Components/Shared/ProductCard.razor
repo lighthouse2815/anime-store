@@ -1,7 +1,7 @@
 @using AnimeStore.Api.Models
 @inject CartService Cart
 
-<article class="product-card">
+<article class="product-card @(_added ? "product-added" : null)">
     <a class="product-media" href="@DetailUrl" aria-label="@Product.Name">
         <img src="@ImageUrl" alt="@Product.Name" loading="lazy" />
         @if (Product.DiscountPercent > 0)
@@ -39,6 +39,7 @@
                 class="btn-add"
                 disabled="@(Product.Stock <= 0)"
                 @onclick="AddToCart">
+            <span class="visually-hidden" role="status">@(_added ? $"Đã thêm {Product.Name} vào giỏ" : null)</span>
             @if (Product.Stock <= 0)
             {
                 <span>Hết hàng</span>
