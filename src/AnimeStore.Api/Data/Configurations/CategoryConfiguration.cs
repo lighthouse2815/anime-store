@@ -8,16 +8,7 @@ public class CategoryConfiguration : IEntityTypeConfiguration<Category>
 {
     public void Configure(EntityTypeBuilder<Category> builder)
     {
-        builder.ToTable("categories");
-
-        builder.HasKey(c => c.Id);
-
-        builder.Property(c => c.Name).HasMaxLength(120).IsRequired();
-        builder.Property(c => c.Slug).HasMaxLength(140).IsRequired();
-        builder.Property(c => c.Description).HasMaxLength(500);
-
-        builder.HasIndex(c => c.Slug).IsUnique();
-
+        // Dữ liệu mẫu cần HasData để giữ tương thích với các migration hiện tại.
         builder.HasData(
             new Category
             {
