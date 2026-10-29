@@ -16,6 +16,9 @@ public class WebTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var api = await client.GetAsync("/api/categories");
         Assert.Equal(HttpStatusCode.OK, api.StatusCode);
 
+        var bootstrap = await client.GetAsync("/lib/bootstrap/bootstrap.min.css");
+        Assert.Equal(HttpStatusCode.OK, bootstrap.StatusCode);
+
         var css = await client.GetAsync("/app.css");
         Assert.Equal(HttpStatusCode.OK, css.StatusCode);
         Assert.StartsWith("text/css", css.Content.Headers.ContentType?.ToString());
