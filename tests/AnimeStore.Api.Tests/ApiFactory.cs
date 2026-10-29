@@ -1,7 +1,6 @@
 using System.Data;
-using AnimeStore.Infrastructure;
-using AnimeStore.Infrastructure.Data;
-using AnimeStore.Infrastructure.Identity;
+using AnimeStore.Api.Data;
+using AnimeStore.Api.Identity;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;

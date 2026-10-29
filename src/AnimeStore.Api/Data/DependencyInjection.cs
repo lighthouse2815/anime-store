@@ -1,11 +1,11 @@
-using AnimeStore.Infrastructure.Data;
-using AnimeStore.Infrastructure.Identity;
+using AnimeStore.Api.Data;
+using AnimeStore.Api.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace AnimeStore.Infrastructure;
+namespace AnimeStore.Api.Data;
 
 public static class DependencyInjection
 {

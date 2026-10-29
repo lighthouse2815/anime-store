@@ -1,5 +1,5 @@
 using AnimeStore.Api.Contracts;
-using AnimeStore.Infrastructure.Data;
+using AnimeStore.Api.Data;
 using Microsoft.EntityFrameworkCore;
 
 namespace AnimeStore.Api.Endpoints;

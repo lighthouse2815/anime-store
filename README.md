@@ -17,9 +17,7 @@ Cửa hàng bán figure, manga, light novel và phụ kiện anime, xây dựng 
 
 ```
 src/
-├── AnimeStore.Domain/          # Entity: Product, Category, Order, OrderItem
-├── AnimeStore.Infrastructure/  # DbContext, Identity, cấu hình EF Core, migration
-├── AnimeStore.Api/             # REST API (sản phẩm, danh mục, đơn hàng, xác thực, quản trị)
+├── AnimeStore.Api/             # API, entity, Identity, DbContext và migration
 └── AnimeStore.Web/             # Giao diện Blazor (cửa hàng, tài khoản, khu quản trị)
 tests/
 └── AnimeStore.Api.Tests/       # Kiểm thử API: xác thực, phân quyền, CRUD, đơn hàng
@@ -65,7 +63,7 @@ Khi chạy ở môi trường `Development`, API tự động áp dụng migrati
 Nếu muốn chạy migration thủ công:
 
 ```bash
-dotnet ef database update --project src/AnimeStore.Infrastructure --startup-project src/AnimeStore.Api
+dotnet ef database update --project src/AnimeStore.Api
 ```
 
 ### 3. Chạy giao diện Blazor

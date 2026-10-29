@@ -1,4 +1,4 @@
-namespace AnimeStore.Domain.Entities;
+namespace AnimeStore.Api.Entities;
 
 public enum OrderStatus
 {

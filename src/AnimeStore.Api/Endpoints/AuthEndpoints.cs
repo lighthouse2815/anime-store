@@ -1,7 +1,7 @@
 using System.Security.Claims;
 using AnimeStore.Api.Contracts;
 using AnimeStore.Api.Services;
-using AnimeStore.Infrastructure.Identity;
+using AnimeStore.Api.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 

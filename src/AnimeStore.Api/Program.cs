@@ -1,8 +1,8 @@
 using System.Text;
 using AnimeStore.Api.Endpoints;
 using AnimeStore.Api.Services;
-using AnimeStore.Infrastructure;
-using AnimeStore.Infrastructure.Identity;
+using AnimeStore.Api.Data;
+using AnimeStore.Api.Identity;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 

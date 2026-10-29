@@ -1,7 +1,7 @@
 using AnimeStore.Api.Contracts;
-using AnimeStore.Domain.Entities;
-using AnimeStore.Infrastructure.Data;
-using AnimeStore.Infrastructure.Identity;
+using AnimeStore.Api.Entities;
+using AnimeStore.Api.Data;
+using AnimeStore.Api.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 

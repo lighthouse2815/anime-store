@@ -1,8 +1,8 @@
-using AnimeStore.Domain.Entities;
+using AnimeStore.Api.Entities;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace AnimeStore.Infrastructure.Data.Configurations;
+namespace AnimeStore.Api.Data.Configurations;
 
 public class OrderItemConfiguration : IEntityTypeConfiguration<OrderItem>
 {

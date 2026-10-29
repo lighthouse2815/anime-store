@@ -1,9 +1,9 @@
-using AnimeStore.Infrastructure.Identity;
+using AnimeStore.Api.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace AnimeStore.Infrastructure.Identity;
+namespace AnimeStore.Api.Identity;
 
 public static class IdentitySeeder
 {

@@ -1,4 +1,4 @@
-namespace AnimeStore.Domain.Entities;
+namespace AnimeStore.Api.Entities;
 
 /// <summary>
 /// Sản phẩm bán trong cửa hàng anime.

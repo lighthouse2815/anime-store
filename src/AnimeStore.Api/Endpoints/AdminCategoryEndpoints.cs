@@ -1,7 +1,7 @@
 using AnimeStore.Api.Contracts;
 using AnimeStore.Api.Helpers;
-using AnimeStore.Domain.Entities;
-using AnimeStore.Infrastructure.Data;
+using AnimeStore.Api.Entities;
+using AnimeStore.Api.Data;
 using Microsoft.EntityFrameworkCore;
 
 namespace AnimeStore.Api.Endpoints;

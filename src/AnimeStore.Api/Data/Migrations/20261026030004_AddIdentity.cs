@@ -4,7 +4,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 
 #nullable disable
 
-namespace AnimeStore.Infrastructure.Data.Migrations
+namespace AnimeStore.Api.Data.Migrations
 {
     /// <inheritdoc />
     public partial class AddIdentity : Migration

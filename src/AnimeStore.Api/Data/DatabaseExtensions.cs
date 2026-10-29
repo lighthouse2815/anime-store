@@ -1,8 +1,8 @@
-using AnimeStore.Infrastructure.Data;
+using AnimeStore.Api.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace AnimeStore.Infrastructure;
+namespace AnimeStore.Api.Data;
 
 public static class DatabaseExtensions
 {

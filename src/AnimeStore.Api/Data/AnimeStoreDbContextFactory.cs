@@ -1,8 +1,8 @@
-using AnimeStore.Infrastructure.Data;
+using AnimeStore.Api.Data;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 
-namespace AnimeStore.Infrastructure;
+namespace AnimeStore.Api.Data;
 
 /// <summary>
 /// Giúp chạy các lệnh EF Core (migrations) mà không cần khởi động API.

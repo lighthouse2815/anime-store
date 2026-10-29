@@ -1,7 +1,7 @@
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
-using AnimeStore.Infrastructure.Identity;
+using AnimeStore.Api.Identity;
 using Microsoft.IdentityModel.Tokens;
 
 namespace AnimeStore.Api.Services;

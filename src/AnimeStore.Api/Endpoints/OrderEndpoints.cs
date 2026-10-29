@@ -1,8 +1,8 @@
 using System.Security.Claims;
 using System.Text.RegularExpressions;
 using AnimeStore.Api.Contracts;
-using AnimeStore.Domain.Entities;
-using AnimeStore.Infrastructure.Data;
+using AnimeStore.Api.Entities;
+using AnimeStore.Api.Data;
 using Microsoft.EntityFrameworkCore;
 
 namespace AnimeStore.Api.Endpoints;

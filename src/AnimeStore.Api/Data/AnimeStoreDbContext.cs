@@ -1,10 +1,10 @@
-using AnimeStore.Domain.Entities;
-using AnimeStore.Infrastructure.Identity;
+using AnimeStore.Api.Entities;
+using AnimeStore.Api.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
-namespace AnimeStore.Infrastructure.Data;
+namespace AnimeStore.Api.Data;
 
 public class AnimeStoreDbContext(DbContextOptions<AnimeStoreDbContext> options)
     : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>(options)

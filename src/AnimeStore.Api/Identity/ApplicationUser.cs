@@ -1,7 +1,7 @@
-using AnimeStore.Domain.Entities;
+using AnimeStore.Api.Entities;
 using Microsoft.AspNetCore.Identity;
 
-namespace AnimeStore.Infrastructure.Identity;
+namespace AnimeStore.Api.Identity;
 
 public class ApplicationUser : IdentityUser<Guid>
 {

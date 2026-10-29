@@ -22,8 +22,6 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\AnimeStore.Api\AnimeStore.Api.csproj" />
-    <ProjectReference Include="..\..\src\AnimeStore.Infrastructure\AnimeStore.Infrastructure.csproj" />
-    <ProjectReference Include="..\..\src\AnimeStore.Domain\AnimeStore.Domain.csproj" />
   </ItemGroup>
 
 </Project>
