@@ -1,6 +1,6 @@
 using System.Net.Http.Headers;
 
-namespace AnimeStore.Web.Services;
+namespace AnimeStore.Api.Services;
 
 public class AuthHeaderHandler(TokenStore tokens) : DelegatingHandler
 {

@@ -1,9 +1,9 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
-using AnimeStore.Web.Models;
+using AnimeStore.Api.Models;
 
-namespace AnimeStore.Web.Services;
+namespace AnimeStore.Api.Services;
 
 public class StoreApiClient(HttpClient httpClient) : IStoreApiClient
 {

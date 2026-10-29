@@ -1,14 +1,14 @@
 using System.Security.Claims;
 using System.Text.Json;
-using AnimeStore.Web.Models;
+using AnimeStore.Api.Models;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.JSInterop;
 
-namespace AnimeStore.Web.Services;
+namespace AnimeStore.Api.Services;
 
 public class AuthService(
     IJSRuntime js,
-    IAuthApiClient api,
+    IServiceProvider services,
     TokenStore tokens) : AuthenticationStateProvider
 {
     private const string StorageKey = "anime-store-auth";
@@ -86,7 +86,7 @@ public class AuthService(
     {
         try
         {
-            var response = await api.LoginAsync(new LoginRequest(email.Trim(), password));
+            var response = await services.GetRequiredService<IAuthApiClient>().LoginAsync(new LoginRequest(email.Trim(), password));
             await ApplySessionAsync(response);
             return AuthResult.Success;
         }
@@ -104,7 +104,7 @@ public class AuthService(
     {
         try
         {
-            var response = await api.RegisterAsync(
+            var response = await services.GetRequiredService<IAuthApiClient>().RegisterAsync(
                 new RegisterRequest(email.Trim(), password, displayName.Trim()));
             await ApplySessionAsync(response);
             return AuthResult.Success;

@@ -1,4 +1,4 @@
-namespace AnimeStore.Web.Services;
+namespace AnimeStore.Api.Services;
 
 /// <summary>
 /// Giữ JWT của phiên hiện tại để handler HTTP gắn vào header Authorization.

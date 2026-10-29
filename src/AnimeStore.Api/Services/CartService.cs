@@ -1,7 +1,7 @@
 using System.Text.Json;
 using Microsoft.JSInterop;
 
-namespace AnimeStore.Web.Services;
+namespace AnimeStore.Api.Services;
 
 public record CartItem(
     int ProductId,

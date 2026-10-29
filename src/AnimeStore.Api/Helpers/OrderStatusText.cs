@@ -1,4 +1,4 @@
-namespace AnimeStore.Web.Helpers;
+namespace AnimeStore.Api.Helpers;
 
 public static class OrderStatusText
 {

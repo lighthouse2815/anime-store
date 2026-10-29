@@ -1,7 +1,7 @@
 using System.Net;
 using System.Text.Json;
 
-namespace AnimeStore.Web.Services;
+namespace AnimeStore.Api.Services;
 
 public class ApiException(string message, HttpStatusCode statusCode) : Exception(message)
 {

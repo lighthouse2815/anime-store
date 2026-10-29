@@ -4,9 +4,35 @@ using AnimeStore.Api.Services;
 using AnimeStore.Api.Data;
 using AnimeStore.Api.Identity;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using AnimeStore.Api.Components;
+using Microsoft.AspNetCore.Components;
+using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.IdentityModel.Tokens;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddRazorComponents().AddInteractiveServerComponents();
+builder.Services.AddCascadingAuthenticationState();
+builder.Services.AddScoped<TokenStore>();
+builder.Services.AddScoped(sp => new ApiSettings(sp.GetRequiredService<NavigationManager>().BaseUri));
+builder.Services.AddScoped(sp =>
+{
+    var handler = new AuthHeaderHandler(sp.GetRequiredService<TokenStore>())
+    {
+        InnerHandler = new HttpClientHandler(),
+    };
+    return new HttpClient(handler)
+    {
+        BaseAddress = new Uri(sp.GetRequiredService<NavigationManager>().BaseUri),
+        Timeout = TimeSpan.FromSeconds(30),
+    };
+});
+builder.Services.AddScoped<IStoreApiClient, StoreApiClient>();
+builder.Services.AddScoped<IAuthApiClient, AuthApiClient>();
+builder.Services.AddScoped<IAdminApiClient, AdminApiClient>();
+builder.Services.AddScoped<AuthService>();
+builder.Services.AddScoped<AuthenticationStateProvider>(sp => sp.GetRequiredService<AuthService>());
+builder.Services.AddScoped<CartService>();
 
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddSingleton<JwtTokenService>();
@@ -80,9 +106,12 @@ app.UseCors();
 app.UseStaticFiles();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseAntiforgery();
 
-app.MapGet("/", () => Results.Redirect("/openapi/v1.json"))
-    .ExcludeFromDescription();
+app.MapStaticAssets();
+app.MapRazorComponents<App>()
+    .AddInteractiveServerRenderMode()
+    .AllowAnonymous();
 
 app.MapGroup("/api")
     .MapProductEndpoints()

@@ -1,7 +1,6 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/AnimeStore.Api/AnimeStore.Api.csproj" />
-    <Project Path="src/AnimeStore.Web/AnimeStore.Web.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/AnimeStore.Api.Tests/AnimeStore.Api.Tests.csproj" />

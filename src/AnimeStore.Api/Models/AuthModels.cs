@@ -1,4 +1,4 @@
-namespace AnimeStore.Web.Models;
+namespace AnimeStore.Api.Models;
 
 public record UserProfile(
     string Id,

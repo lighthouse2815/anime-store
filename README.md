@@ -17,8 +17,13 @@ Cửa hàng bán figure, manga, light novel và phụ kiện anime, xây dựng 
 
 ```
 src/
-├── AnimeStore.Api/             # API, entity, Identity, DbContext và migration
-└── AnimeStore.Web/             # Giao diện Blazor (cửa hàng, tài khoản, khu quản trị)
+└── AnimeStore.Api/             # Blazor, API, entity, Identity, DbContext và migration
+    ├── Components/             # Trang và thành phần giao diện Blazor
+    ├── Endpoints/              # Các endpoint API
+    ├── Data/                   # DbContext và migration
+    ├── Entities/               # Entity sản phẩm, danh mục và đơn hàng
+    ├── Services/               # Các dịch vụ giao diện và API
+    └── wwwroot/                # CSS, hình ảnh và ảnh tải lên
 tests/
 └── AnimeStore.Api.Tests/       # Kiểm thử API: xác thực, phân quyền, CRUD, đơn hàng
 ```
@@ -49,13 +54,14 @@ Database mặc định:
 
 Chuỗi kết nối nằm trong `src/AnimeStore.Api/appsettings.json` (mục `ConnectionStrings:DefaultConnection`).
 
-### 2. Chạy API
+### 2. Chạy ứng dụng
 
 ```bash
 dotnet run --project src/AnimeStore.Api
 ```
 
-- API: <http://localhost:5092>
+- Giao diện: <http://localhost:5092>
+- API: <http://localhost:5092/api>
 - OpenAPI: <http://localhost:5092/openapi/v1.json>
 
 Khi chạy ở môi trường `Development`, API tự động áp dụng migration còn thiếu vào database và tạo sẵn tài khoản mẫu.
@@ -65,16 +71,6 @@ Nếu muốn chạy migration thủ công:
 ```bash
 dotnet ef database update --project src/AnimeStore.Api
 ```
-
-### 3. Chạy giao diện Blazor
-
-```bash
-dotnet run --project src/AnimeStore.Web
-```
-
-- Web: <http://localhost:5193>
-
-Địa chỉ API được cấu hình trong `src/AnimeStore.Web/appsettings.json` (mục `ApiBaseUrl`).
 
 ## Tài khoản mẫu
 
@@ -175,7 +171,7 @@ Bộ test dùng `WebApplicationFactory` và SQLite in-memory nên không cần D
 
 ## Dữ liệu mẫu
 
-Migration đầu tiên đã seed sẵn 4 danh mục và 10 sản phẩm anime. Ảnh minh hoạ là các file SVG trong `src/AnimeStore.Web/wwwroot/images/products/`.
+Migration đầu tiên đã seed sẵn 4 danh mục và 10 sản phẩm anime. Ảnh minh hoạ là các file SVG trong `src/AnimeStore.Api/wwwroot/images/products/`.
 
 ## Ghi chú
 

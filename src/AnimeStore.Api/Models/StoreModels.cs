@@ -1,4 +1,4 @@
-namespace AnimeStore.Web.Models;
+namespace AnimeStore.Api.Models;
 
 public record Category(int Id, string Name, string Slug, string? Description, int ProductCount);
 

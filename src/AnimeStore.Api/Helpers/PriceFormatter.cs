@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace AnimeStore.Web.Helpers;
+namespace AnimeStore.Api.Helpers;
 
 public static class PriceFormatter
 {

@@ -1,6 +1,6 @@
-using AnimeStore.Web.Models;
+using AnimeStore.Api.Models;
 
-namespace AnimeStore.Web.Services;
+namespace AnimeStore.Api.Services;
 
 public interface IStoreApiClient
 {
