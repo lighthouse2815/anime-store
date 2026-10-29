@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
 using AnimeStore.Api.Contracts;
 using AnimeStore.Api.Services;
@@ -5,34 +6,19 @@ using AnimeStore.Api.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
-namespace AnimeStore.Api.Endpoints;
+namespace AnimeStore.Api.Controllers;
 
-public static class AuthEndpoints
+[ApiController]
+[Route("api/auth")]
+[Tags("Xác thực")]
+public class AuthController : ControllerBase
 {
-    public static RouteGroupBuilder MapAuthEndpoints(this RouteGroupBuilder group)
-    {
-        var auth = group.MapGroup("/auth").WithTags("Xác thực");
-
-        auth.MapPost("/register", Register)
-            .WithName("Register")
-            .WithSummary("Đăng ký tài khoản khách hàng mới");
-
-        auth.MapPost("/login", Login)
-            .WithName("Login")
-            .WithSummary("Đăng nhập và nhận JWT");
-
-        auth.MapGet("/me", GetCurrentUser)
-            .RequireAuthorization()
-            .WithName("GetCurrentUser")
-            .WithSummary("Lấy thông tin tài khoản đang đăng nhập");
-
-        return group;
-    }
-
-    private static async Task<IResult> Register(
+    [HttpPost("register", Name = "Register")]
+    [EndpointSummary("Đăng ký tài khoản khách hàng mới")]
+    public async Task<IActionResult> Register(
         RegisterRequest request,
-        UserManager<ApplicationUser> userManager,
-        JwtTokenService tokenService,
+        [FromServices] UserManager<ApplicationUser> userManager,
+        [FromServices] JwtTokenService tokenService,
         CancellationToken cancellationToken)
     {
         var errors = new Dictionary<string, string[]>();
@@ -54,14 +40,14 @@ public static class AuthEndpoints
 
         if (errors.Count > 0)
         {
-            return Results.ValidationProblem(errors);
+            return ValidationProblem(new ValidationProblemDetails(errors));
         }
 
         var email = request.Email.Trim().ToLowerInvariant();
 
         if (await userManager.FindByEmailAsync(email) is not null)
         {
-            return Results.Conflict(new { message = "Email này đã được đăng ký." });
+            return Conflict(new { message = "Email này đã được đăng ký." });
         }
 
         var user = new ApplicationUser
@@ -77,12 +63,12 @@ public static class AuthEndpoints
 
         if (!result.Succeeded)
         {
-            return Results.ValidationProblem(new Dictionary<string, string[]>
+            return ValidationProblem(new ValidationProblemDetails(new Dictionary<string, string[]>
             {
                 [nameof(request.Password)] = result.Errors
                     .Select(error => TranslateError(error))
                     .ToArray(),
-            });
+            }));
         }
 
         await userManager.AddToRoleAsync(user, IdentitySeeder.CustomerRole);
@@ -90,7 +76,7 @@ public static class AuthEndpoints
         var roles = await userManager.GetRolesAsync(user);
         var token = tokenService.CreateToken(user, roles);
 
-        return Results.Created(
+        return Created(
             "/api/auth/me",
             new AuthResponse(
                 token.Token,
@@ -98,14 +84,16 @@ public static class AuthEndpoints
                 new UserDto(user.Id.ToString(), user.Email!, user.DisplayName, roles.ToList())));
     }
 
-    private static async Task<IResult> Login(
+    [HttpPost("login", Name = "Login")]
+    [EndpointSummary("Đăng nhập và nhận JWT")]
+    public async Task<IActionResult> Login(
         LoginRequest request,
-        UserManager<ApplicationUser> userManager,
-        JwtTokenService tokenService)
+        [FromServices] UserManager<ApplicationUser> userManager,
+        [FromServices] JwtTokenService tokenService)
     {
         if (string.IsNullOrWhiteSpace(request.Email) || string.IsNullOrWhiteSpace(request.Password))
         {
-            return Results.BadRequest(new { message = "Vui lòng nhập email và mật khẩu." });
+            return BadRequest(new { message = "Vui lòng nhập email và mật khẩu." });
         }
 
         var email = request.Email.Trim().ToLowerInvariant();
@@ -113,42 +101,43 @@ public static class AuthEndpoints
 
         if (user is null || !await userManager.CheckPasswordAsync(user, request.Password))
         {
-            return Results.Json(
-                new { message = "Email hoặc mật khẩu không đúng." },
-                statusCode: StatusCodes.Status401Unauthorized);
+            return StatusCode(StatusCodes.Status401Unauthorized,
+                new { message = "Email hoặc mật khẩu không đúng." });
         }
 
         var roles = await userManager.GetRolesAsync(user);
         var token = tokenService.CreateToken(user, roles);
 
-        return Results.Ok(new AuthResponse(
+        return Ok(new AuthResponse(
             token.Token,
             token.ExpiresAt,
             new UserDto(user.Id.ToString(), user.Email!, user.DisplayName, roles.ToList())));
     }
 
-    private static async Task<IResult> GetCurrentUser(
-        ClaimsPrincipal principal,
-        UserManager<ApplicationUser> userManager)
+    [HttpGet("me", Name = "GetCurrentUser")]
+    [EndpointSummary("Lấy thông tin tài khoản đang đăng nhập")]
+    [Authorize]
+    public async Task<IActionResult> GetCurrentUser(
+        [FromServices] UserManager<ApplicationUser> userManager)
     {
-        var id = principal.FindFirstValue(ClaimTypes.NameIdentifier)
-            ?? principal.FindFirstValue("sub");
+        var id = User.FindFirstValue(ClaimTypes.NameIdentifier)
+            ?? User.FindFirstValue("sub");
 
         if (id is null || !Guid.TryParse(id, out var userId))
         {
-            return Results.Unauthorized();
+            return Unauthorized();
         }
 
         var user = await userManager.FindByIdAsync(userId.ToString());
 
         if (user is null)
         {
-            return Results.Unauthorized();
+            return Unauthorized();
         }
 
         var roles = await userManager.GetRolesAsync(user);
 
-        return Results.Ok(new UserDto(user.Id.ToString(), user.Email!, user.DisplayName, roles.ToList()));
+        return Ok(new UserDto(user.Id.ToString(), user.Email!, user.DisplayName, roles.ToList()));
     }
 
     private static string TranslateError(IdentityError error) => error.Code switch

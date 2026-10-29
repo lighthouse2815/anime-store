@@ -1,3 +1,5 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 using System.Security.Claims;
 using System.Text.RegularExpressions;
 using AnimeStore.Api.Contracts;
@@ -5,45 +7,29 @@ using AnimeStore.Api.Entities;
 using AnimeStore.Api.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace AnimeStore.Api.Endpoints;
+namespace AnimeStore.Api.Controllers;
 
-public static partial class OrderEndpoints
+[ApiController]
+[Route("api/orders")]
+[Tags("Đơn hàng")]
+public partial class OrderController : ControllerBase
 {
-    public static RouteGroupBuilder MapOrderEndpoints(this RouteGroupBuilder group)
-    {
-        var orders = group.MapGroup("/orders").WithTags("Đơn hàng");
-
-        orders.MapPost("", CreateOrder)
-            .WithName("CreateOrder")
-            .WithSummary("Tạo đơn hàng mới từ giỏ hàng");
-
-        orders.MapGet("/{code}", GetOrder)
-            .WithName("GetOrder")
-            .WithSummary("Lấy thông tin đơn hàng theo mã");
-
-        orders.MapGet("/mine", GetMyOrders)
-            .RequireAuthorization()
-            .WithName("GetMyOrders")
-            .WithSummary("Lịch sử đơn hàng của tài khoản đang đăng nhập");
-
-        return group;
-    }
-
-    private static async Task<IResult> CreateOrder(
+    [HttpPost("", Name = "CreateOrder")]
+    [EndpointSummary("Tạo đơn hàng mới từ giỏ hàng")]
+    public async Task<IActionResult> CreateOrder(
         CreateOrderRequest request,
-        AnimeStoreDbContext db,
-        ClaimsPrincipal principal,
+        [FromServices] AnimeStoreDbContext db,
         CancellationToken cancellationToken)
     {
         var errors = Validate(request);
         if (errors.Count > 0)
         {
-            return Results.ValidationProblem(errors);
+            return ValidationProblem(new ValidationProblemDetails(errors));
         }
 
         if (request.Items.Count == 0)
         {
-            return Results.BadRequest(new { message = "Đơn hàng phải có ít nhất một sản phẩm." });
+            return BadRequest(new { message = "Đơn hàng phải có ít nhất một sản phẩm." });
         }
 
         var requestedItems = request.Items
@@ -53,7 +39,7 @@ public static partial class OrderEndpoints
 
         if (requestedItems.Any(item => item.Quantity <= 0))
         {
-            return Results.BadRequest(new { message = "Số lượng sản phẩm không hợp lệ." });
+            return BadRequest(new { message = "Số lượng sản phẩm không hợp lệ." });
         }
 
         var productIds = requestedItems.Select(item => item.ProductId).ToList();
@@ -68,12 +54,12 @@ public static partial class OrderEndpoints
         {
             if (!products.TryGetValue(item.ProductId, out var product))
             {
-                return Results.BadRequest(new { message = "Có sản phẩm không tồn tại hoặc đã ngừng bán." });
+                return BadRequest(new { message = "Có sản phẩm không tồn tại hoặc đã ngừng bán." });
             }
 
             if (product.Stock < item.Quantity)
             {
-                return Results.Conflict(new
+                return Conflict(new
                 {
                     message = product.Stock == 0
                         ? $"Sản phẩm “{product.Name}” đã hết hàng."
@@ -103,26 +89,28 @@ public static partial class OrderEndpoints
             Total = orderItems.Sum(item => item.UnitPrice * item.Quantity),
             Status = OrderStatus.Pending,
             CreatedAt = DateTimeOffset.UtcNow,
-            UserId = GetUserId(principal),
+            UserId = GetUserId(User),
             Items = orderItems,
         };
 
         db.Orders.Add(order);
         await db.SaveChangesAsync(cancellationToken);
 
-        return Results.Created($"/api/orders/{order.Code}", ToDto(order));
+        return Created($"/api/orders/{order.Code}", ToDto(order));
     }
 
-    private static async Task<IResult> GetMyOrders(
-        AnimeStoreDbContext db,
-        ClaimsPrincipal principal,
+    [HttpGet("mine", Name = "GetMyOrders")]
+    [EndpointSummary("Lịch sử đơn hàng của tài khoản đang đăng nhập")]
+    [Authorize]
+    public async Task<IActionResult> GetMyOrders(
+        [FromServices] AnimeStoreDbContext db,
         CancellationToken cancellationToken)
     {
-        var userId = GetUserId(principal);
+        var userId = GetUserId(User);
 
         if (userId is null)
         {
-            return Results.Unauthorized();
+            return Unauthorized();
         }
 
         var orders = await db.Orders
@@ -137,12 +125,14 @@ public static partial class OrderEndpoints
                 order.Items.Count))
             .ToListAsync(cancellationToken);
 
-        return Results.Ok(orders);
+        return Ok(orders);
     }
 
-    private static async Task<IResult> GetOrder(
+    [HttpGet("{code}", Name = "GetOrder")]
+    [EndpointSummary("Lấy thông tin đơn hàng theo mã")]
+    public async Task<IActionResult> GetOrder(
         string code,
-        AnimeStoreDbContext db,
+        [FromServices] AnimeStoreDbContext db,
         CancellationToken cancellationToken)
     {
         var normalizedCode = code.Trim().ToUpperInvariant();
@@ -170,8 +160,8 @@ public static partial class OrderEndpoints
             .FirstOrDefaultAsync(cancellationToken);
 
         return order is null
-            ? Results.NotFound(new { message = "Không tìm thấy đơn hàng." })
-            : Results.Ok(order);
+            ? NotFound(new { message = "Không tìm thấy đơn hàng." })
+            : Ok(order);
     }
 
     private static Dictionary<string, string[]> Validate(CreateOrderRequest request)

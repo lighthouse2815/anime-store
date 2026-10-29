@@ -116,10 +116,6 @@ app.MapRazorComponents<App>()
 
 app.MapControllers();
 
-app.MapGroup("/api")
-    .MapOrderEndpoints()
-    .MapAuthEndpoints();
-
 app.MapGroup("/api/admin")
     .MapAdminProductEndpoints()
     .MapAdminCategoryEndpoints()
