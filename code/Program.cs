@@ -38,13 +38,6 @@ else
     app.UseExceptionHandler();
 }
 
-app.Use(async (context, next) =>
-{
-    if (context.Request.Path.StartsWithSegments("/admin"))
-        context.Response.Headers.CacheControl = "no-store";
-
-    await next(context);
-});
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseAntiforgery();
