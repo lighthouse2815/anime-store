@@ -90,19 +90,13 @@ public class OrderService(
         return order.Id;
     }
 
-    public async Task<OrderingPageViewModel> GetPageAsync(
-        Guid? categoryId = null,
-        Guid? drinkId = null,
-        int page = 1,
-        string? search = null
-    ){
+    public async Task<OrderingPageViewModel> GetPageAsync(Guid? categoryId, int page, string? search)
+    {
         var stores = await storeService.GetStoresAcceptingOrdersAsync();
 
         var query = database.Drinks.AsNoTracking();
-            
-        if (drinkId.HasValue) 
-            query = query.Where(value => value.Id == drinkId);   
-        else if (categoryId.HasValue) 
+
+        if (categoryId.HasValue)
             query = query.Where(value => value.CategoryId == categoryId);
 
         search = search?.Trim();
@@ -134,22 +128,12 @@ public class OrderService(
             .ThenBy(value => value.Id)
             .ToListAsync();
 
-        var filterName = drinkId.HasValue || !categoryId.HasValue
-            ? null
-            : categories.Find(category => category.Id == categoryId)?.Name
-                ?? await database.Categories
-                    .Where(category => category.Id == categoryId)
-                    .Select(category => category.Name)
-                    .SingleOrDefaultAsync();
-
         return new OrderingPageViewModel
         {
             Stores = stores,
             Drinks = drinks,
             CategoryId = categoryId,
-            DrinkId = drinkId,
             Search = search,
-            FilterName = filterName,
             Categories = categories,
             Page = page,
             DrinkCount = drinkCount,

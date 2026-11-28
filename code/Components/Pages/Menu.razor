@@ -14,7 +14,7 @@
 
 <div class="menu-layout">
     <section aria-label="Danh sách đồ uống" aria-busy="@isLoading.ToString().ToLowerInvariant()">
-        <form class="filters" role="search" @onsubmit="() => LoadMenuAsync(1)" @onsubmit:preventDefault>
+        <form class="filters" role="search" @onsubmit="() => LoadMenuAsync(1, categoryId, search)" @onsubmit:preventDefault>
             <div class="field">
                 <label for="drink-search">Tên đồ uống</label>
                 <input id="drink-search" type="search" placeholder="Ví dụ: trà sữa" @bind="search" />
@@ -73,10 +73,10 @@
             {
                 <nav class="pagination" aria-label="Phân trang thực đơn">
                     <button type="button" class="secondary" disabled="@(isLoading || menu.Page == 1)"
-                            @onclick="() => LoadMenuAsync(menu.Page - 1, useAppliedFilters: true)">Trang trước</button>
+                            @onclick="() => LoadMenuAsync(menu.Page - 1, menu.CategoryId, menu.Search)">Trang trước</button>
                     <span>Trang @menu.Page</span>
                     <button type="button" class="secondary" disabled="@(isLoading || !menu.HasMoreDrinks)"
-                            @onclick="() => LoadMenuAsync(menu.Page + 1, useAppliedFilters: true)">Trang sau</button>
+                            @onclick="() => LoadMenuAsync(menu.Page + 1, menu.CategoryId, menu.Search)">Trang sau</button>
                 </nav>
             }
         }
@@ -96,9 +96,9 @@
 
     private string CartUrl => new Uri(Navigation.Uri).PathAndQuery + "#gio-hang";
 
-    protected override Task OnInitializedAsync() => LoadMenuAsync(1);
+    protected override Task OnInitializedAsync() => LoadMenuAsync(1, null, null);
 
-    private async Task LoadMenuAsync(int page, bool useAppliedFilters = false)
+    private async Task LoadMenuAsync(int page, Guid? filterCategory, string? filterSearch)
     {
         if (isLoading)
         {
@@ -112,10 +112,7 @@
         {
             await using var scope = Scopes.CreateAsyncScope();
             var orders = scope.ServiceProvider.GetRequiredService<OrderService>();
-            menu = await orders.GetPageAsync(
-                categoryId: useAppliedFilters ? menu?.CategoryId : categoryId,
-                page: page,
-                search: useAppliedFilters ? menu?.Search : search);
+            menu = await orders.GetPageAsync(filterCategory, page, filterSearch);
         }
         catch (Exception exception)
         {
