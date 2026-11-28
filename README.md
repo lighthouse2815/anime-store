@@ -7,15 +7,16 @@ Trang `/` và `/do-uong` hiển thị thực đơn từ PostgreSQL, hỗ trợ t
 ```bash
 docker compose up -d
 docker compose exec -T postgres createdb -U postgres koi_web
-export ConnectionStrings__DefaultConnection='Host=localhost;Port=5432;Database=koi_web;Username=postgres;Password=<mật khẩu PostgreSQL>'
-dotnet run --project code -- --environment Development --urls http://localhost:5092
+dotnet user-secrets set --project code 'ConnectionStrings:DefaultConnection' 'Host=localhost;Port=5432;Database=koi_web;Username=postgres;Password=<mật khẩu PostgreSQL>'
+cd code
+dotnet run
 ```
 
-Tạo cơ sở dữ liệu `koi_web` một lần và điền mật khẩu PostgreSQL đang dùng. Ứng dụng áp dụng migration trong môi trường `Development`. Mở <http://localhost:5092> để xem thực đơn.
+Tạo cơ sở dữ liệu `koi_web` và lưu chuỗi kết nối bằng .NET User Secrets một lần trên mỗi máy. Điền mật khẩu PostgreSQL đang dùng. `dotnet run` khởi động ở môi trường `Development` và tự áp dụng migration. Mở <http://localhost:5093> để xem thực đơn.
 
 ### Quản trị cửa hàng
 
-Đặt `Admin__Email` và `Admin__Password` trong môi trường trước khi chạy ứng dụng ở chế độ `Development` để tạo tài khoản quản trị lần đầu. Dùng email và mật khẩu đó để đăng nhập tại <http://localhost:5092/admin>.
+Đặt `Admin__Email` và `Admin__Password` trong môi trường trước khi chạy ứng dụng ở chế độ `Development` để tạo tài khoản quản trị lần đầu. Dùng email và mật khẩu đó để đăng nhập tại <http://localhost:5093/admin>.
 
 Trang **Đơn hàng** cho phép lọc theo trạng thái, xem món và thông tin nhận hàng, rồi cập nhật đơn sang đang chuẩn bị, hoàn tất hoặc đã hủy.
 
