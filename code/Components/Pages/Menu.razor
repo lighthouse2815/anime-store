@@ -4,23 +4,41 @@
 <PageTitle>Cửa hàng đồ uống</PageTitle>
 
 <div class="drinks">
-    @foreach (var drink in drinks)
+    @foreach (var drink in menu?.Drinks ?? [])
     {
         <DrinkCard Drink="@drink" @key="drink.Id" />
     }
 </div>
 
-@code {
-    private List<Drink> drinks = [];
+@if (menu is not null && (menu.Page > 1 || menu.HasMoreDrinks))
+{
+    <nav class="pagination" aria-label="Phân trang thực đơn">
+        @if (menu.Page > 1)
+        {
+            <a href="@($"?page={menu.Page - 1}")">Trang trước</a>
+        }
 
-    protected override async Task OnInitializedAsync()
+        <span aria-current="page">Trang @menu.Page</span>
+
+        @if (menu.HasMoreDrinks)
+        {
+            <a href="@($"?page={menu.Page + 1}")">Trang sau</a>
+        }
+    </nav>
+}
+
+@code {
+    [SupplyParameterFromQuery(Name = "page")]
+    public int? PageNumber { get; set; }
+
+    private DrinkPageViewModel? menu;
+
+    protected override async Task OnParametersSetAsync()
     {
-        var result = await DrinkService.GetPageAsync(
+        menu = await DrinkService.GetPageAsync(
             categoryId: null,
-            page: 1,
+            page: PageNumber ?? 1,
             search: null
         );
-
-        drinks = result.Drinks;
     }
 }
