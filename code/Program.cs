@@ -23,6 +23,7 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.AddAuthorization();
 builder.Services.AddScoped<StoreService>();
 builder.Services.AddScoped<OrderService>();
+builder.Services.AddScoped<DrinkService>();
 builder.Services.AddProblemDetails();
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 

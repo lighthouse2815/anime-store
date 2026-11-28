@@ -1,8 +1,7 @@
 namespace Koi.Web.Models;
 
-public class OrderingPageViewModel
+public class DrinkPageViewModel
 {
-    public List<Store> Stores { get; set; } = [];
     public Guid? CategoryId { get; set; }
     public string? Search { get; set; }
     public List<Category> Categories { get; set; } = [];

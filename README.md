@@ -19,6 +19,8 @@ Tạo cơ sở dữ liệu `koi_web` một lần và điền mật khẩu Postgr
 
 Trang **Đơn hàng** cho phép lọc theo trạng thái, xem món và thông tin nhận hàng, rồi cập nhật đơn sang đang chuẩn bị, hoàn tất hoặc đã hủy.
 
+Trang **Thực đơn** cho phép tìm, thêm và sửa đồ uống. Để trống giá hoặc đặt giá bằng 0 khi muốn ngừng nhận đặt một món.
+
 ## Phiên bản AnimeStore trước đây
 
 Drink Store dùng Razor và luồng đặt đồ uống từ dự án Koi, chạy trên ASP.NET Core, EF Core và PostgreSQL. Ứng dụng giữ API và lịch sử đơn anime trước đây.

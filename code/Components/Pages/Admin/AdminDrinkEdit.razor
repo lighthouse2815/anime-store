@@ -1,0 +1,113 @@
+@page "/admin/thuc-don/them"
+@page "/admin/thuc-don/{Id:guid}"
+@attribute [Authorize(Roles = DatabaseInitializer.AdminRole)]
+@layout AdminLayout
+@using Koi.Web.Exceptions
+@inject DrinkService Drinks
+@inject NavigationManager Navigation
+
+<PageTitle>@heading · Quản trị</PageTitle>
+<a href="/admin/thuc-don">Danh sách đồ uống</a>
+<h1>@heading</h1>
+
+@if (notFound)
+{
+    <p class="notice">Không tìm thấy đồ uống.</p>
+}
+else if (Input is not null)
+{
+    <EditForm Model="Input" FormName="edit-drink" OnValidSubmit="SaveAsync" class="admin-form notice">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+        @if (error is not null)
+        {
+            <p class="cart-message" role="alert">@error</p>
+        }
+        <input name="Input.Revision" type="hidden" value="@Input.Revision" />
+        <div class="field">
+            <label for="edit-drink-name">Tên đồ uống</label>
+            <InputText id="edit-drink-name" @bind-Value="Input.Name" maxlength="250" required />
+        </div>
+        <div class="field">
+            <label for="edit-drink-category">Danh mục</label>
+            <InputSelect id="edit-drink-category" @bind-Value="Input.CategoryId" required>
+                <option value="">Chọn danh mục</option>
+                @foreach (var category in categories)
+                {
+                    <option value="@category.Id">@category.Name</option>
+                }
+            </InputSelect>
+        </div>
+        <div class="field">
+            <label for="edit-drink-price">Giá (đồng)</label>
+            <InputNumber id="edit-drink-price" @bind-Value="Input.Price" min="0" max="999999999999" step="1" aria-describedby="drink-price-help" />
+            <span class="field-help" id="drink-price-help">Để trống hoặc nhập 0 để ngừng nhận đặt món này.</span>
+        </div>
+        <div class="field">
+            <label for="edit-drink-description">Mô tả</label>
+            <InputTextArea id="edit-drink-description" @bind-Value="Input.Description" maxlength="4000" rows="3" />
+        </div>
+        <button type="submit">Lưu đồ uống</button>
+    </EditForm>
+}
+
+@code {
+    [Parameter] public Guid? Id { get; set; }
+    [CascadingParameter] private HttpContext Http { get; set; } = default!;
+    [SupplyParameterFromForm(FormName = "edit-drink")]
+    private DrinkEditViewModel Input { get; set; } = default!;
+
+    private IReadOnlyList<Category> categories = [];
+    private bool notFound;
+    private string? error;
+    private string heading => Id.HasValue ? "Sửa đồ uống" : "Thêm đồ uống";
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Id is Guid id)
+        {
+            var drink = await Drinks.FindAsync(id);
+            if (drink is null)
+            {
+                notFound = true;
+                Http.Response.StatusCode = StatusCodes.Status404NotFound;
+                return;
+            }
+
+            Input ??= new DrinkEditViewModel
+            {
+                Name = drink.Name,
+                CategoryId = drink.CategoryId,
+                Price = (long?)drink.Price,
+                Description = drink.Description,
+                Revision = drink.Revision,
+            };
+        }
+        else
+        {
+            Input ??= new DrinkEditViewModel { Revision = 1 };
+        }
+
+        categories = await Drinks.GetCategoriesAsync();
+    }
+
+    private async Task SaveAsync()
+    {
+        try
+        {
+            await Drinks.SaveAsync(Id, Input);
+        }
+        catch (AppException exception)
+        {
+            error = exception.Message;
+            return;
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            error = ErrorCode.DATA_CONFLICT.Message;
+            return;
+        }
+
+        Navigation.NavigateTo("/admin/thuc-don");
+    }
+}

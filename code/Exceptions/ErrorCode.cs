@@ -5,6 +5,12 @@ public record ErrorCode(string Code, string Message)
     public static readonly ErrorCode DATA_CONFLICT =
         new("DATA_CONFLICT", "Dữ liệu đã thay đổi. Vui lòng tải lại và thử lại.");
 
+    public static readonly ErrorCode DRINK_NOT_FOUND =
+        new("DRINK_NOT_FOUND", "Không tìm thấy đồ uống.");
+
+    public static readonly ErrorCode DRINK_CATEGORY_INVALID =
+        new("DRINK_CATEGORY_INVALID", "Danh mục đồ uống không hợp lệ.");
+
     public static readonly ErrorCode ORDER_FULFILLMENT_INVALID =
         new("ORDER_FULFILLMENT_INVALID", "Chọn cách nhận hàng hợp lệ.");
 

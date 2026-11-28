@@ -1,0 +1,87 @@
+@page "/admin/thuc-don"
+@attribute [Authorize(Roles = DatabaseInitializer.AdminRole)]
+@layout AdminLayout
+@using Microsoft.AspNetCore.WebUtilities
+@inject DrinkService Drinks
+
+<PageTitle>Thực đơn · Quản trị</PageTitle>
+<div class="menu-heading">
+    <h1>Quản lý thực đơn</h1>
+    <a href="/admin/thuc-don/them">Thêm đồ uống</a>
+</div>
+
+<form class="admin-filters" method="get" action="/admin/thuc-don">
+    <div class="field">
+        <label for="drink-admin-search">Tên đồ uống</label>
+        <input id="drink-admin-search" type="search" name="search" value="@Search" />
+    </div>
+    <div class="field">
+        <label for="drink-admin-category">Danh mục</label>
+        <select id="drink-admin-category" name="category">
+            <option value="">Tất cả danh mục</option>
+            @foreach (var category in menu.Categories)
+            {
+                <option value="@category.Id" selected="@(category.Id == Category)">@category.Name</option>
+            }
+        </select>
+    </div>
+    <button type="submit">Tìm món</button>
+</form>
+
+@if (menu.Drinks.Count == 0)
+{
+    <p class="notice">Không tìm thấy đồ uống phù hợp.</p>
+}
+else
+{
+    <div class="table-wrap" role="region" aria-label="Danh sách đồ uống" tabindex="0">
+        <table class="admin-table">
+            <thead><tr><th scope="col">Tên đồ uống</th><th scope="col">Danh mục</th><th scope="col">Giá</th><th scope="col">Thao tác</th></tr></thead>
+            <tbody>
+                @foreach (var drink in menu.Drinks)
+                {
+                    <tr>
+                        <th scope="row">@drink.Name</th>
+                        <td>@drink.Category.Name</td>
+                        <td>@(drink.Price is > 0 ? drink.Price.Value.ToString("C0", Vietnamese) : "Chưa mở bán")</td>
+                        <td><a href="/admin/thuc-don/@drink.Id" aria-label="Sửa @drink.Name">Sửa</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@if (menu.Page > 1 || menu.HasMoreDrinks)
+{
+    <nav class="pagination" aria-label="Phân trang thực đơn">
+        @if (menu.Page > 1)
+        {
+            <a href="@PageUrl(menu.Page - 1)">Trang trước</a>
+        }
+        <span>Trang @menu.Page</span>
+        @if (menu.HasMoreDrinks)
+        {
+            <a href="@PageUrl(menu.Page + 1)">Trang sau</a>
+        }
+    </nav>
+}
+
+@code {
+    [SupplyParameterFromQuery] private string? Search { get; set; }
+    [SupplyParameterFromQuery] private Guid? Category { get; set; }
+    [SupplyParameterFromQuery] private int? Page { get; set; }
+
+    private static readonly CultureInfo Vietnamese = CultureInfo.GetCultureInfo("vi-VN");
+    private DrinkPageViewModel menu = new();
+
+    protected override async Task OnParametersSetAsync() =>
+        menu = await Drinks.GetPageAsync(Category, Page ?? 1, Search);
+
+    private string PageUrl(int page) => QueryHelpers.AddQueryString("/admin/thuc-don", new Dictionary<string, string?>
+    {
+        ["page"] = page.ToString(CultureInfo.InvariantCulture),
+        ["category"] = menu.CategoryId?.ToString(),
+        ["search"] = menu.Search,
+    });
+}

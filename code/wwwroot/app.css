@@ -109,6 +109,7 @@ button:disabled { opacity: .52; cursor: default; }
 .admin-form { display: grid; gap: .75rem; max-width: 30rem; margin-block: 1.5rem; }
 .admin-form .validation-errors { color: #882319; margin-block: 0; padding-left: 1.25rem; }
 .admin-form > button { justify-self: start; }
+.field-help { color: var(--muted); font-size: .875rem; }
 .admin-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: .75rem; }
 .admin-summary dd { margin: 0; font-size: 1.75rem; font-weight: 750; }
 .admin-filters, .admin-actions { display: flex; align-items: end; flex-wrap: wrap; gap: .75rem; margin-block: 1rem; }
