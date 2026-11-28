@@ -1,0 +1,149 @@
+@page "/admin/danh-muc-do-uong"
+@attribute [Authorize(Roles = "Admin")]
+@layout AdminLayout
+@using DrinkCategory = Koi.Web.Models.Category
+@using CategoryEdit = Koi.Web.Models.CategoryEditViewModel
+@inject HttpClient Http
+
+<PageTitle>Danh mục đồ uống | Drink Store</PageTitle>
+<h1>Danh mục đồ uống</h1>
+
+@if (_message is not null)
+{
+    <p class="admin-alert" role="status">@_message</p>
+}
+
+<button class="btn btn-primary" type="button" @onclick="() => Edit(null)">Thêm danh mục</button>
+
+@if (_form is { } form)
+{
+    <section class="admin-panel">
+        <h2>@(form.Id == Guid.Empty ? "Thêm danh mục" : "Sửa danh mục")</h2>
+        <EditForm Model="form" OnValidSubmit="SaveAsync">
+            <DataAnnotationsValidator />
+            <ValidationSummary />
+            <div class="form-field"><label>Tên <InputText class="form-input" @bind-Value="form.Name" /></label></div>
+            <div class="form-field"><label>Đường dẫn ảnh <InputText class="form-input" @bind-Value="form.ImageUploadUrl" /></label></div>
+            <div class="form-field"><label>Đường dẫn biểu tượng <InputText class="form-input" @bind-Value="form.IconUploadUrl" /></label></div>
+            <div class="form-field"><label><InputCheckbox @bind-Value="form.ShowOnHome" /> Hiển thị trên trang chủ</label></div>
+            <div class="form-field"><label><InputCheckbox @bind-Value="form.RemoveIcon" /> Bỏ biểu tượng hiện tại</label></div>
+            <div class="form-field"><label>Thứ tự <InputNumber class="form-input" @bind-Value="form.SortOrder" /></label></div>
+            <div class="admin-actions">
+                <button type="submit" class="btn btn-primary" disabled="@_saving">Lưu</button>
+                <button type="button" class="btn btn-ghost" @onclick="() => _form = null">Đóng</button>
+            </div>
+        </EditForm>
+    </section>
+}
+
+@if (_categories is { } categories)
+{
+    <div class="table-wrap">
+        <table class="admin-table">
+            <thead><tr><th>Tên</th><th>Thứ tự</th><th>Thao tác</th></tr></thead>
+            <tbody>
+                @foreach (var category in categories)
+                {
+                    <tr @key="category.Id">
+                        <td>@category.Name</td>
+                        <td>@category.SortOrder</td>
+                        <td>
+                            <button type="button" class="btn btn-ghost" @onclick="() => Edit(category)">Sửa</button>
+                            @if (_deleteId == category.Id)
+                            {
+                                <button type="button" class="btn btn-ghost" disabled="@_saving" @onclick="() => DeleteAsync(category.Id)">Xác nhận xóa</button>
+                                <button type="button" class="btn btn-ghost" @onclick="() => _deleteId = null">Hủy</button>
+                            }
+                            else
+                            {
+                                <button type="button" class="btn btn-ghost" @onclick="() => _deleteId = category.Id">Xóa</button>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else if (_message is null)
+{
+    <p>Đang tải danh mục…</p>
+}
+
+@code {
+    private const string CategoriesUrl = "api/admin/drink-catalog/categories";
+    private List<DrinkCategory>? _categories;
+    private CategoryEdit? _form;
+    private Guid? _deleteId;
+    private string? _message;
+    private bool _saving;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await LoadAsync();
+            StateHasChanged();
+        }
+    }
+
+    private async Task LoadAsync()
+    {
+        try
+        {
+            _categories = await Http.GetFromJsonAsync<List<DrinkCategory>>(CategoriesUrl) ?? [];
+        }
+        catch (HttpRequestException)
+        {
+            _message = "Không tải được danh mục.";
+        }
+    }
+
+    private void Edit(DrinkCategory? category)
+    {
+        _message = null;
+        _form = category is null ? new CategoryEdit() : new CategoryEdit
+        {
+            Id = category.Id,
+            Name = category.Name,
+            SortOrder = category.SortOrder,
+            ShowOnHome = category.ShowOnHome,
+            Revision = category.Revision,
+        };
+    }
+
+    private Task SaveAsync() => _form is { } form
+        ? ChangeAsync(() => form.Id == Guid.Empty
+            ? Http.PostAsJsonAsync(CategoriesUrl, form)
+            : Http.PutAsJsonAsync($"{CategoriesUrl}/{form.Id}", form))
+        : Task.CompletedTask;
+
+    private Task DeleteAsync(Guid id) => ChangeAsync(() => Http.DeleteAsync($"{CategoriesUrl}/{id}"));
+
+    private async Task ChangeAsync(Func<Task<HttpResponseMessage>> action)
+    {
+        _saving = true;
+        _message = null;
+        try
+        {
+            using var response = await action();
+            if (!response.IsSuccessStatusCode)
+            {
+                _message = (await ApiException.CreateAsync(response)).Message;
+                return;
+            }
+
+            _form = null;
+            _deleteId = null;
+            await LoadAsync();
+        }
+        catch (HttpRequestException)
+        {
+            _message = "Không kết nối được máy chủ.";
+        }
+        finally
+        {
+            _saving = false;
+        }
+    }
+}

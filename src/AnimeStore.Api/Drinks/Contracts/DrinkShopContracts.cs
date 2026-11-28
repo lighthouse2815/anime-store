@@ -58,3 +58,9 @@ public record DrinkAdminOrders(
     int PageCount);
 
 public record DrinkStatusChange(OrderStatus Current, OrderStatus Next);
+
+public record AdminDrink(
+    Guid Id, Guid CategoryId, string Name, string Description, string Image,
+    decimal? Price, int SortOrder, int Revision, string CategoryName);
+
+public record AdminDrinkPage(IReadOnlyList<AdminDrink> Drinks, int Page, int PageCount);

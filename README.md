@@ -1,6 +1,6 @@
 # AnimeStore
 
-Cửa hàng bán figure, manga, light novel và phụ kiện anime, xây dựng bằng Blazor + ASP.NET Core + EF Core + PostgreSQL.
+Drink Store dùng Razor và luồng đặt đồ uống từ dự án Koi, chạy trên ASP.NET Core, EF Core và PostgreSQL. Ứng dụng giữ API và lịch sử đơn anime trước đây.
 
 ## Công nghệ
 
@@ -61,6 +61,9 @@ dotnet run --project src/AnimeStore.Api
 ```
 
 - Giao diện: <http://localhost:5092>
+- Thực đơn và giỏ hàng: <http://localhost:5092/do-uong>
+- Lịch sử đơn đồ uống trên trình duyệt hiện tại: <http://localhost:5092/do-uong/lich-su>
+- Quản trị đồ uống: <http://localhost:5092/admin>
 - API: <http://localhost:5092/api>
 - OpenAPI: <http://localhost:5092/openapi/v1.json>
 
@@ -69,7 +72,8 @@ Khi chạy ở môi trường `Development`, API tự động áp dụng migrati
 Nếu muốn chạy migration thủ công:
 
 ```bash
-dotnet ef database update --project src/AnimeStore.Api
+dotnet ef database update --project src/AnimeStore.Api --context AnimeStoreDbContext
+dotnet ef database update --project src/AnimeStore.Api --context Koi.Web.Data.ApplicationDbContext
 ```
 
 ## Tài khoản mẫu
@@ -171,7 +175,9 @@ Bộ test dùng `WebApplicationFactory` và SQLite in-memory nên không cần D
 
 ## Dữ liệu mẫu
 
-Migration đầu tiên đã seed sẵn 4 danh mục và 10 sản phẩm anime. Ảnh minh hoạ là các file SVG trong `src/AnimeStore.Api/wwwroot/images/products/`.
+Migration đồ uống tạo schema `drink_shop` và nạp 54 đồ uống, 7 danh mục và 67 chi nhánh từ Koi. Dữ liệu anime nằm trong schema cũ.
+
+Luồng đồ uống lưu giỏ hàng và mã khách trong `localStorage`. Khách chọn chi nhánh, nhận tại quầy hoặc giao tận nơi và thanh toán khi nhận. Các đơn đồ uống được quản trị ở `/admin/don-do-uong`.
 
 ## Ghi chú
 

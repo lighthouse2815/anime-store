@@ -1,3 +1,4 @@
+using AnimeStore.Api.Drinks.Contracts;
 using Koi.Web.Models;
 using Koi.Web.Services;
 using Microsoft.AspNetCore.Authorization;
@@ -41,20 +42,15 @@ public class AdminDrinkCatalogController(
     }
 
     [HttpGet("drinks")]
-    public async Task<IActionResult> GetDrinks(string? search, Guid categoryId = default, int page = 1)
+    public async Task<AdminDrinkPage> GetDrinks(string? search, Guid categoryId = default, int page = 1)
     {
         var result = await drinks.GetListAsync(search, categoryId, page);
-        return Ok(new
-        {
-            Drinks = result.Drinks.Select(drink => new
-            {
+        return new AdminDrinkPage(
+            result.Drinks.Select(drink => new AdminDrink(
                 drink.Id, drink.CategoryId, drink.Name, drink.Description, drink.Image,
-                drink.Price, drink.SortOrder, drink.Revision,
-                CategoryName = drink.Category.Name,
-            }),
+                drink.Price, drink.SortOrder, drink.Revision, drink.Category.Name)).ToList(),
             result.Page,
-            result.PageCount,
-        });
+            result.PageCount);
     }
 
     [HttpPost("drinks")]
