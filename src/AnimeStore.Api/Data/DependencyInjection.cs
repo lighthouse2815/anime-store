@@ -1,4 +1,5 @@
 using AnimeStore.Api.Identity;
+using Koi.Web.Data;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -16,6 +17,16 @@ public static class DependencyInjection
 
         services.AddDbContext<AnimeStoreDbContext>(options =>
             options.UseNpgsql(connectionString));
+
+        services.AddDbContext<ApplicationDbContext>(options =>
+            options.UseNpgsql(connectionString, postgres =>
+                postgres.MigrationsHistoryTable("__EFMigrationsHistory", ApplicationDbContext.Schema)));
+
+        services.AddScoped<Koi.Web.Services.CategoryService>();
+        services.AddScoped<Koi.Web.Services.DrinkService>();
+        services.AddScoped<Koi.Web.Services.OrderService>();
+        services.AddScoped<Koi.Web.Services.StoreService>();
+        services.AddScoped<Koi.Web.Services.StoreCityService>();
 
         services.AddIdentityCore<ApplicationUser>(options =>
             {
