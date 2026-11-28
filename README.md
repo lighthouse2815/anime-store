@@ -2,7 +2,7 @@
 
 ## Giao diện Blazor trong `code/`
 
-Trang `/` và `/do-uong` hiển thị thực đơn từ PostgreSQL, hỗ trợ tìm theo tên, lọc danh mục và phân trang.
+Trang `/` và `/do-uong` hiển thị thực đơn từ PostgreSQL, hỗ trợ tìm theo tên, lọc danh mục và phân trang. Khách có thể thêm món vào giỏ, chọn chi nhánh, đặt nhận tại quầy hoặc giao tận nơi và xem mã đơn sau khi gửi.
 
 ```bash
 docker compose up -d
@@ -177,7 +177,7 @@ Nhóm `/api/admin` yêu cầu JWT có vai trò `Admin`.
 ## Kiểm thử
 
 ```bash
-dotnet test
+dotnet test tests/AnimeStore.Api.Tests
 ```
 
 Bộ test dùng `WebApplicationFactory` và SQLite in-memory nên không cần Docker/PostgreSQL. Các nhóm kiểm thử hiện có:

@@ -1,0 +1,252 @@
+@using Koi.Web.Exceptions
+@inject IServiceScopeFactory Scopes
+@inject ILogger<OrderCart> Logger
+
+<aside id="gio-hang" class="cart" aria-labelledby="cart-title" tabindex="-1">
+    <h2 id="cart-title">Giỏ hàng</h2>
+
+    @if (receipt is Guid orderId)
+    {
+        <p class="confirmation" role="status">Đã nhận đơn hàng. Mã đơn <strong>@orderId</strong>.</p>
+    }
+    @if (message is not null)
+    {
+        <p class="cart-message" role="alert">@message</p>
+    }
+
+    @if (items.Count == 0)
+    {
+        <p>Giỏ hàng đang trống.</p>
+    }
+    else
+    {
+        <ul class="cart-items">
+            @foreach (var item in items)
+            {
+                <li @key="item.Drink.DrinkId">
+                    <strong>@item.Drink.Name</strong>
+                    <p>@FormatPrice(item.Drink.Price * item.Quantity)</p>
+                    <div class="quantity">
+                        <button type="button" class="secondary" disabled="@(isSubmitting || item.Quantity == 1)"
+                                aria-label="@($"Giảm số lượng {item.Drink.Name}")"
+                                @onclick="() => AdjustQuantityAsync(item.Drink.DrinkId, -1)">−</button>
+                        <span aria-label="@($"Số lượng {item.Drink.Name}")">@item.Quantity</span>
+                        <button type="button" class="secondary" disabled="@(isSubmitting || item.Quantity == CartItem.MaxQuantity)"
+                                aria-label="@($"Tăng số lượng {item.Drink.Name}")"
+                                @onclick="() => AdjustQuantityAsync(item.Drink.DrinkId, 1)">+</button>
+                        <button type="button" class="secondary" disabled="@isSubmitting"
+                                aria-label="@($"Xóa {item.Drink.Name}")"
+                                @onclick="() => RemoveAsync(item.Drink.DrinkId)">Xóa</button>
+                    </div>
+                </li>
+            }
+        </ul>
+        <p class="cart-total"><span>Tạm tính</span> <strong>@FormatPrice(items.Sum(item => item.Drink.Price * item.Quantity))</strong></p>
+
+        @if (Stores.Count == 0)
+        {
+            <p>Hiện chưa có chi nhánh nhận đơn.</p>
+        }
+        else
+        {
+            <EditForm Model="checkout" OnValidSubmit="PlaceOrderAsync" class="checkout">
+                <DataAnnotationsValidator />
+                <ValidationSummary />
+                <fieldset disabled="@isSubmitting">
+                    <legend>Thông tin nhận hàng</legend>
+                    <div class="field">
+                        <label for="store">Chi nhánh</label>
+                        <InputSelect id="store" @bind-Value="checkout.StoreId">
+                            <option value="@Guid.Empty">Chọn chi nhánh</option>
+                            @foreach (var store in Stores)
+                            {
+                                <option value="@store.Id">@store.Name</option>
+                            }
+                        </InputSelect>
+                        @if (Stores.FirstOrDefault(store => store.Id == checkout.StoreId) is { } selectedStore)
+                        {
+                            <p class="store-address">@selectedStore.Address</p>
+                        }
+                    </div>
+                    <div class="field">
+                        <label for="customer-name">Họ tên</label>
+                        <InputText id="customer-name" @bind-Value="checkout.CustomerName" autocomplete="name" maxlength="150" />
+                    </div>
+                    <div class="field">
+                        <label for="customer-phone">Số điện thoại</label>
+                        <InputText id="customer-phone" type="tel" @bind-Value="checkout.CustomerPhone" autocomplete="tel" maxlength="30" />
+                    </div>
+                    <div class="field">
+                        <label for="fulfillment">Cách nhận</label>
+                        <InputSelect id="fulfillment" @bind-Value="checkout.Fulfillment">
+                            <option value="@FulfillmentMethod.Pickup">Nhận tại quầy</option>
+                            <option value="@FulfillmentMethod.Delivery">Giao tận nơi</option>
+                        </InputSelect>
+                    </div>
+                    @if (checkout.Fulfillment == FulfillmentMethod.Delivery)
+                    {
+                        <div class="field">
+                            <label for="delivery-address">Địa chỉ giao hàng</label>
+                            <InputText id="delivery-address" @bind-Value="checkout.DeliveryAddress" autocomplete="street-address" maxlength="2000" required />
+                        </div>
+                    }
+                    <div class="field">
+                        <label for="order-note">Ghi chú (không bắt buộc)</label>
+                        <InputTextArea id="order-note" @bind-Value="checkout.Note" maxlength="1000" rows="2" />
+                    </div>
+                    <p>Thanh toán khi nhận hàng.</p>
+                    <button type="submit">@(isSubmitting ? "Đang gửi…" : "Đặt món")</button>
+                </fieldset>
+            </EditForm>
+        }
+    }
+</aside>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<Store> Stores { get; set; } = [];
+    [Parameter] public EventCallback<int> QuantityChanged { get; set; }
+
+    private static readonly CultureInfo Vietnamese = CultureInfo.GetCultureInfo("vi-VN");
+    private readonly Guid customerId = Guid.NewGuid();
+    private readonly List<CartEntry> items = [];
+    private CheckoutViewModel checkout = new() { OrderId = Guid.NewGuid() };
+    private bool isSubmitting;
+    private Guid? receipt;
+    private string? message;
+
+    public async Task AddAsync(CartLine drink)
+    {
+        if (isSubmitting)
+        {
+            return;
+        }
+
+        receipt = null;
+        var index = items.FindIndex(entry => entry.Drink.DrinkId == drink.DrinkId);
+        if (index >= 0)
+        {
+            ChangeQuantity(index, 1);
+        }
+        else if (items.Count < CheckoutViewModel.MaxItems)
+        {
+            items.Add(new CartEntry(drink, 1));
+            message = null;
+        }
+        else
+        {
+            message = ErrorCode.ORDER_CART_INVALID.Message;
+        }
+
+        StateHasChanged();
+        await NotifyQuantityAsync();
+    }
+
+    private async Task AdjustQuantityAsync(Guid drinkId, int delta)
+    {
+        var index = items.FindIndex(entry => entry.Drink.DrinkId == drinkId);
+        if (!isSubmitting && index >= 0)
+        {
+            ChangeQuantity(index, delta);
+            await NotifyQuantityAsync();
+        }
+    }
+
+    private void ChangeQuantity(int index, int delta)
+    {
+        var item = items[index];
+        var quantity = item.Quantity + delta;
+        if (quantity is >= 1 and <= CartItem.MaxQuantity)
+        {
+            items[index] = item with { Quantity = quantity };
+            message = null;
+        }
+        else
+        {
+            message = $"Mỗi món chỉ được đặt tối đa {CartItem.MaxQuantity} ly.";
+        }
+    }
+
+    private async Task RemoveAsync(Guid drinkId)
+    {
+        if (!isSubmitting && items.RemoveAll(item => item.Drink.DrinkId == drinkId) > 0)
+        {
+            message = null;
+            await NotifyQuantityAsync();
+        }
+    }
+
+    private async Task PlaceOrderAsync()
+    {
+        if (isSubmitting || items.Count == 0)
+        {
+            return;
+        }
+
+        isSubmitting = true;
+        message = null;
+        checkout.Items = items.Select(item => new CartItem
+        {
+            DrinkId = item.Drink.DrinkId,
+            Price = item.Drink.Price,
+            Quantity = item.Quantity
+        }).ToList();
+
+        try
+        {
+            await using var scope = Scopes.CreateAsyncScope();
+            var orders = scope.ServiceProvider.GetRequiredService<OrderService>();
+            receipt = await orders.CheckoutAsync(checkout, customerId);
+            items.Clear();
+            checkout = new CheckoutViewModel { OrderId = Guid.NewGuid() };
+        }
+        catch (AppException exception)
+        {
+            message = exception.Error.Message;
+            if (exception.Error == ErrorCode.ORDER_PRICE_CHANGED || exception.Error == ErrorCode.ORDER_DRINK_UNAVAILABLE)
+            {
+                await RefreshPricesAsync();
+            }
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(exception, "Không gửi được đơn đặt đồ uống.");
+            message = "Chưa xác nhận được đơn hàng. Vui lòng thử lại.";
+        }
+        finally
+        {
+            isSubmitting = false;
+        }
+
+        await NotifyQuantityAsync();
+    }
+
+    private Task NotifyQuantityAsync() => QuantityChanged.InvokeAsync(items.Sum(item => item.Quantity));
+
+    private async Task RefreshPricesAsync()
+    {
+        try
+        {
+            await using var scope = Scopes.CreateAsyncScope();
+            var orders = scope.ServiceProvider.GetRequiredService<OrderService>();
+            var prices = await orders.GetCartLinesAsync(items.Select(item => item.Drink.DrinkId).ToArray());
+            var current = prices.ToDictionary(drink => drink.DrinkId);
+            items.RemoveAll(item => !current.ContainsKey(item.Drink.DrinkId));
+            for (var index = 0; index < items.Count; index++)
+            {
+                var item = items[index];
+                items[index] = item with { Drink = current[item.Drink.DrinkId] };
+            }
+
+            message = "Thực đơn đã thay đổi. Vui lòng kiểm tra giỏ hàng trước khi đặt lại.";
+        }
+        catch (Exception exception)
+        {
+            Logger.LogError(exception, "Không cập nhật được giá đồ uống trong giỏ hàng.");
+            message = "Không cập nhật được giá. Vui lòng thử đặt món lại.";
+        }
+    }
+
+    private static string FormatPrice(decimal price) => price.ToString("C0", Vietnamese);
+
+    private sealed record CartEntry(CartLine Drink, int Quantity);
+}

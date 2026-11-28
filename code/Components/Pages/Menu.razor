@@ -3,84 +3,98 @@
 @rendermode InteractiveServer
 @inject IServiceScopeFactory Scopes
 @inject ILogger<Menu> Logger
+@inject NavigationManager Navigation
 
 <PageTitle>Thực đơn · Cửa hàng đồ uống</PageTitle>
 
 <div class="menu-heading">
     <h1>Thực đơn đồ uống</h1>
+    <a href="@CartUrl" aria-live="polite">Giỏ hàng (@cartQuantity)</a>
 </div>
 
-<section aria-label="Danh sách đồ uống" aria-busy="@isLoading.ToString().ToLowerInvariant()">
-    <form class="filters" role="search" @onsubmit="() => LoadMenuAsync(1)" @onsubmit:preventDefault>
-        <div class="field">
-            <label for="drink-search">Tên đồ uống</label>
-            <input id="drink-search" type="search" placeholder="Ví dụ: trà sữa" @bind="search" />
-        </div>
-        <div class="field">
-            <label for="drink-category">Danh mục</label>
-            <select id="drink-category" @bind="categoryId" disabled="@(menu is null)">
-                <option value="">Tất cả danh mục</option>
-                @foreach (var category in menu?.Categories ?? [])
-                {
-                    <option value="@category.Id">@category.Name</option>
-                }
-            </select>
-        </div>
-        <button type="submit" disabled="@isLoading">Tìm món</button>
-    </form>
-
-    @if (error)
-    {
-        <p class="notice" role="alert">Không tải được thực đơn. Vui lòng bấm “Tìm món” để thử lại.</p>
-    }
-    else if (menu is null)
-    {
-        <p class="notice" role="status">Đang tải thực đơn…</p>
-    }
-    else
-    {
-        <p class="result-count" role="status">@(menu.DrinkCount == 0 ? "Không tìm thấy đồ uống phù hợp." : $"{menu.DrinkCount} đồ uống")</p>
-        <div class="drinks">
-            @foreach (var drink in menu.Drinks)
-            {
-                <article class="drink" @key="drink.Id">
-                    @if (!string.IsNullOrWhiteSpace(drink.Image))
+<div class="menu-layout">
+    <section aria-label="Danh sách đồ uống" aria-busy="@isLoading.ToString().ToLowerInvariant()">
+        <form class="filters" role="search" @onsubmit="() => LoadMenuAsync(1)" @onsubmit:preventDefault>
+            <div class="field">
+                <label for="drink-search">Tên đồ uống</label>
+                <input id="drink-search" type="search" placeholder="Ví dụ: trà sữa" @bind="search" />
+            </div>
+            <div class="field">
+                <label for="drink-category">Danh mục</label>
+                <select id="drink-category" @bind="categoryId" disabled="@(menu is null)">
+                    <option value="">Tất cả danh mục</option>
+                    @foreach (var category in menu?.Categories ?? [])
                     {
-                        <img src="@drink.Image" alt="" loading="lazy" />
+                        <option value="@category.Id">@category.Name</option>
                     }
-                    <div class="drink-body">
-                        <p class="category">@drink.Category.Name</p>
-                        <h2>@drink.Name</h2>
-                        @if (!string.IsNullOrWhiteSpace(drink.Description))
-                        {
-                            <p class="description">@drink.Description</p>
-                        }
-                        <p class="price">@(drink.Price is > 0 ? FormatPrice(drink.Price.Value) : "Chưa mở bán")</p>
-                    </div>
-                </article>
-            }
-        </div>
+                </select>
+            </div>
+            <button type="submit" disabled="@isLoading">Tìm món</button>
+        </form>
 
-        @if (menu.Page > 1 || menu.HasMoreDrinks)
+        @if (error)
         {
-            <nav class="pagination" aria-label="Phân trang thực đơn">
-                <button type="button" class="secondary" disabled="@(isLoading || menu.Page == 1)"
-                        @onclick="() => LoadMenuAsync(menu.Page - 1, useAppliedFilters: true)">Trang trước</button>
-                <span>Trang @menu.Page</span>
-                <button type="button" class="secondary" disabled="@(isLoading || !menu.HasMoreDrinks)"
-                        @onclick="() => LoadMenuAsync(menu.Page + 1, useAppliedFilters: true)">Trang sau</button>
-            </nav>
+            <p class="notice" role="alert">Không tải được thực đơn. Vui lòng bấm “Tìm món” để thử lại.</p>
         }
-    }
-</section>
+        else if (menu is null)
+        {
+            <p class="notice" role="status">Đang tải thực đơn…</p>
+        }
+        else
+        {
+            <p class="result-count" role="status">@(menu.DrinkCount == 0 ? "Không tìm thấy đồ uống phù hợp." : $"{menu.DrinkCount} đồ uống")</p>
+            <div class="drinks">
+                @foreach (var drink in menu.Drinks)
+                {
+                    <article class="drink" @key="drink.Id">
+                        @if (!string.IsNullOrWhiteSpace(drink.Image))
+                        {
+                            <img src="@drink.Image" alt="" loading="lazy" />
+                        }
+                        <div class="drink-body">
+                            <p class="category">@drink.Category.Name</p>
+                            <h2>@drink.Name</h2>
+                            @if (!string.IsNullOrWhiteSpace(drink.Description))
+                            {
+                                <p class="description">@drink.Description</p>
+                            }
+                            <p class="price">@(drink.Price is > 0 ? drink.Price.Value.ToString("C0", Vietnamese) : "Chưa mở bán")</p>
+                            @if (drink.Price is > 0 and var price)
+                            {
+                                <button type="button" class="secondary add-drink" aria-label="@($"Thêm {drink.Name} vào giỏ hàng")"
+                                        @onclick="() => cart?.AddAsync(new CartLine(drink.Id, drink.Name, price)) ?? Task.CompletedTask">Thêm vào giỏ</button>
+                            }
+                        </div>
+                    </article>
+                }
+            </div>
+
+            @if (menu.Page > 1 || menu.HasMoreDrinks)
+            {
+                <nav class="pagination" aria-label="Phân trang thực đơn">
+                    <button type="button" class="secondary" disabled="@(isLoading || menu.Page == 1)"
+                            @onclick="() => LoadMenuAsync(menu.Page - 1, useAppliedFilters: true)">Trang trước</button>
+                    <span>Trang @menu.Page</span>
+                    <button type="button" class="secondary" disabled="@(isLoading || !menu.HasMoreDrinks)"
+                            @onclick="() => LoadMenuAsync(menu.Page + 1, useAppliedFilters: true)">Trang sau</button>
+                </nav>
+            }
+        }
+    </section>
+    <OrderCart Stores="@(menu?.Stores ?? [])" QuantityChanged="quantity => cartQuantity = quantity" @ref="cart" />
+</div>
 
 @code {
     private static readonly CultureInfo Vietnamese = CultureInfo.GetCultureInfo("vi-VN");
     private OrderingPageViewModel? menu;
+    private OrderCart? cart;
     private string? search;
     private Guid? categoryId;
+    private int cartQuantity;
     private bool isLoading;
     private bool error;
+
+    private string CartUrl => new Uri(Navigation.Uri).PathAndQuery + "#gio-hang";
 
     protected override Task OnInitializedAsync() => LoadMenuAsync(1);
 
@@ -113,6 +127,4 @@
             isLoading = false;
         }
     }
-
-    private static string FormatPrice(decimal price) => price.ToString("N0", Vietnamese) + " đ";
 }

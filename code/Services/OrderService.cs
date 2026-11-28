@@ -84,9 +84,10 @@ public class OrderService(
                                      .Distinct()
                                      .ToArray();
 
-        if (checkout.OrderId == Guid.Empty || 
-            checkout.Items.Count > 20 || 
-            drinkIds.Length != checkout.Items.Count)
+        if (checkout.OrderId == Guid.Empty ||
+            checkout.Items.Count > CheckoutViewModel.MaxItems ||
+            drinkIds.Length != checkout.Items.Count ||
+            checkout.Items.Any(item => item.Quantity is < 1 or > CartItem.MaxQuantity))
             throw new AppException(ErrorCode.ORDER_CART_INVALID);
 
         var previousOrder = await database.Orders
