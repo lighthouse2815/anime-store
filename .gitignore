@@ -45,3 +45,6 @@ coverage/
 # Ảnh tải lên (chỉ giữ file .gitkeep)
 src/AnimeStore.Api/wwwroot/uploads/*
 !src/AnimeStore.Api/wwwroot/uploads/.gitkeep
+
+# Cấu hình phát triển cục bộ có thể chứa mật khẩu
+/code/appsettings.Development.json

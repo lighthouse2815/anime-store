@@ -6,13 +6,20 @@ Trang `/` và `/do-uong` hiển thị thực đơn từ PostgreSQL, hỗ trợ t
 
 ```bash
 docker compose up -d
-docker compose exec -T postgres createdb -U postgres koi_web
-dotnet user-secrets set --project code 'ConnectionStrings:DefaultConnection' 'Host=localhost;Port=5432;Database=koi_web;Username=postgres;Password=<mật khẩu PostgreSQL>'
-cd code
-dotnet run
+docker compose exec -T postgres createdb -U postgres koi_web_v2
 ```
 
-Tạo cơ sở dữ liệu `koi_web` và lưu chuỗi kết nối bằng .NET User Secrets một lần trên mỗi máy. Điền mật khẩu PostgreSQL đang dùng. `dotnet run` khởi động ở môi trường `Development` và tự áp dụng migration. Mở <http://localhost:5093> để xem thực đơn.
+Tạo tệp cục bộ `code/appsettings.Development.json` và điền mật khẩu PostgreSQL đang dùng.
+
+```json
+{
+  "ConnectionStrings": {
+    "DefaultConnection": "Host=localhost;Port=5432;Database=koi_web_v2;Username=postgres;Password=<mật khẩu PostgreSQL>"
+  }
+}
+```
+
+Nếu đã lưu chuỗi kết nối trong User Secrets, chạy `dotnet user-secrets remove --project code 'ConnectionStrings:DefaultConnection'` để ứng dụng đọc giá trị từ tệp trên. Chạy `dotnet run --project code` để áp dụng migration trong môi trường Development, rồi mở <http://localhost:5093>.
 
 Migration hiện tại khởi tạo cơ sở dữ liệu trống. Nếu đã dùng chuỗi migration cũ, hãy trỏ chuỗi kết nối sang một cơ sở dữ liệu mới để giữ dữ liệu cũ trong cơ sở dữ liệu hiện có.
 
