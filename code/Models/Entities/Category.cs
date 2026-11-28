@@ -18,9 +18,6 @@ public class Category
     public bool ShowOnHome { get; set; }
 
     public int SortOrder { get; set; }
-    
-    [ConcurrencyCheck]
-    public int Revision { get; set; } = 1;
 
     public List<Drink> Drinks { get; set; } = [];
 }

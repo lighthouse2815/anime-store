@@ -43,10 +43,6 @@ namespace Koi.Web.Data.Migrations
                         .HasMaxLength(200)
                         .HasColumnType("character varying(200)");
 
-                    b.Property<int>("Revision")
-                        .IsConcurrencyToken()
-                        .HasColumnType("integer");
-
                     b.Property<bool>("ShowOnHome")
                         .HasColumnType("boolean");
 
