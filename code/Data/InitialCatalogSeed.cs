@@ -7,10 +7,9 @@ namespace Koi.Web.Data;
 
 internal static class InitialCatalogSeed
 {
-    private record Catalog(SeedCategory[] Categories, SeedFeaturedDrink[] Featured);
-    private record SeedCategory(int Id, string Name, string Icon, string Image, bool ShowOnHome, int SortOrder, SeedDrink[] Drinks);
-    private record SeedDrink(int Id, string Name, string Description, string Image, int SortOrder, decimal Price);
-    private record SeedFeaturedDrink(int Id, string Name, string Image, string BackgroundImage, int SortOrder);
+    private record Catalog(SeedCategory[] Categories);
+    private record SeedCategory(int Id, string Name, string Icon, SeedDrink[] Drinks);
+    private record SeedDrink(int Id, string Name, string Description, string Image, decimal Price);
 
     public static void Insert(MigrationBuilder migration)
     {
@@ -21,25 +20,12 @@ internal static class InitialCatalogSeed
         foreach (var category in catalog.Categories)
         {
             var categoryId = Id("DrinkCategories", category.Id);
-            migration.InsertData("Category", ["Id", "Name", "Icon", "Image", "ShowOnHome", "IsPublished", "SortOrder", "Revision"],
-                [categoryId, category.Name, category.Icon, category.Image, category.ShowOnHome, true, category.SortOrder, 1]);
+            migration.InsertData("Category", ["Id", "Name", "Icon"],
+                [categoryId, category.Name, category.Icon]);
             foreach (var drink in category.Drinks)
-                migration.InsertData("Drinks", ["Id", "CategoryId", "Name", "Description", "Image", "Price", "SortOrder", "IsPublished", "Revision"],
-                    [Id("Drinks", drink.Id), categoryId, drink.Name, drink.Description, drink.Image, drink.Price, drink.SortOrder, true, 1]);
+                migration.InsertData("Drinks", ["Id", "CategoryId", "Name", "Description", "Image", "Price"],
+                    [Id("Drinks", drink.Id), categoryId, drink.Name, drink.Description, drink.Image, drink.Price]);
         }
-        foreach (var drink in catalog.Featured)
-            migration.InsertData("FeaturedDrinks", ["Id", "Name", "Image", "BackgroundImage", "SortOrder", "IsPublished", "Revision"],
-                [Id("FeaturedDrinks", drink.Id), drink.Name, drink.Image, drink.BackgroundImage, drink.SortOrder, true, 1]);
-
-        var snapshot = StoreCatalog.Snapshot;
-        foreach (var (city, order) in snapshot.Locations.Select((value, index) => (value, index)))
-            migration.InsertData("StoreCities", ["Id", "Name", "SortOrder", "Revision"], [Id("StoreCities", city.Id), city.Name, order, 1]);
-        foreach (var store in snapshot.Stores)
-            migration.InsertData("Stores", ["Id", "Name", "Phone", "Hours", "Address", "CityId", "Photo", "NavigationUrl", "AcceptsOrders", "IsPublished", "SortOrder", "Revision"],
-                [Id("Stores", store.Id), store.Name, store.Phone, store.Hours, store.Address, store.LocationId == 0 ? null! : Id("StoreCities", store.LocationId), store.Photo, store.NavigationUrl, true, true, store.Id, 1]);
-
-        migration.InsertData("Menus", ["Id", "Label", "File", "SortOrder", "IsPublished", "Revision"],
-            [Id("Menus", 1), "KOI Thé", "/menus/menu_1772420360655077_0.jpg", 0, true, 1]);
     }
 
     private static Guid Id(string table, int value)

@@ -14,6 +14,8 @@ dotnet run
 
 Tạo cơ sở dữ liệu `koi_web` và lưu chuỗi kết nối bằng .NET User Secrets một lần trên mỗi máy. Điền mật khẩu PostgreSQL đang dùng. `dotnet run` khởi động ở môi trường `Development` và tự áp dụng migration. Mở <http://localhost:5093> để xem thực đơn.
 
+Migration hiện tại khởi tạo cơ sở dữ liệu trống. Nếu đã dùng chuỗi migration cũ, hãy trỏ chuỗi kết nối sang một cơ sở dữ liệu mới để giữ dữ liệu cũ trong cơ sở dữ liệu hiện có.
+
 ### Quản trị cửa hàng
 
 Đặt `Admin__Email` và `Admin__Password` trong môi trường trước khi chạy ứng dụng ở chế độ `Development` để tạo tài khoản quản trị lần đầu. Dùng email và mật khẩu đó để đăng nhập tại <http://localhost:5093/admin>.
