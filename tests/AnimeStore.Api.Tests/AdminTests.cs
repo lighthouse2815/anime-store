@@ -21,21 +21,20 @@ public class AdminTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var category = await categoryResponse.Content.ReadFromJsonAsync<AdminCategoryDto>();
         Assert.NotNull(category);
 
-        var productResponse = await admin.PostAsJsonAsync(
-            "/api/admin/products",
-            new ProductUpsertRequest(
-                $"Figure Test {suffix}",
-                null,
-                "Mô tả sản phẩm kiểm thử",
-                199_000m,
-                249_000m,
-                10,
-                "/uploads/test.png",
-                "Test Series",
-                4.5,
-                true,
-                true,
-                category!.Id));
+        var productRequest = new ProductUpsertRequest(
+            $"Figure Test {suffix}",
+            null,
+            "Mô tả sản phẩm kiểm thử",
+            199_000m,
+            249_000m,
+            10,
+            "/uploads/test.png",
+            "Test Series",
+            4.5,
+            true,
+            true,
+            category!.Id);
+        var productResponse = await admin.PostAsJsonAsync("/api/admin/products", productRequest);
 
         Assert.Equal(HttpStatusCode.Created, productResponse.StatusCode);
 
@@ -44,6 +43,17 @@ public class AdminTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal(category.Id, product!.CategoryId);
         Assert.StartsWith($"figure-test-{suffix}", product.Slug);
         Assert.True(product.IsActive);
+
+        var updatedName = $"Figure cập nhật {suffix}";
+        var updateResponse = await admin.PutAsJsonAsync(
+            $"/api/admin/products/{product.Id}",
+            productRequest with { Name = updatedName, Slug = product.Slug });
+
+        Assert.Equal(HttpStatusCode.OK, updateResponse.StatusCode);
+        var updatedProduct = await updateResponse.Content.ReadFromJsonAsync<AdminProductDto>();
+        Assert.NotNull(updatedProduct);
+        Assert.Equal(updatedName, updatedProduct.Name);
+        Assert.Equal(product.Slug, updatedProduct.Slug);
 
         // Cập nhật tồn kho
         var stockResponse = await admin.PatchAsJsonAsync(

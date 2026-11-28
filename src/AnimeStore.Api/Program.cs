@@ -37,6 +37,8 @@ builder.Services.AddScoped<CartService>();
 builder.Services.AddControllers(options => options.Filters.Add(new AppExceptionFilter()));
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddScoped<CategoryService>();
+builder.Services.AddScoped<ProductService>();
+builder.Services.AddScoped<ImageUploadService>();
 builder.Services.AddSingleton<JwtTokenService>();
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
