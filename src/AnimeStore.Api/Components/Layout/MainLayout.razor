@@ -38,31 +38,15 @@
                         </div>
                     </Authorized>
                     <NotAuthorized>
-                        <div class="account-menu">
-                            <a class="account-link" href="/dang-nhap">Đăng nhập</a>
-                            <a class="btn btn-primary btn-sm" href="/dang-ky">Đăng ký</a>
-                        </div>
+                        <GuestAccountLinks />
                     </NotAuthorized>
                 </AuthorizeView>
             </div>
 
-            <div class="header-actions">
-                <a class="cart-link" href="/gio-hang" aria-label="Giỏ hàng">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <circle cx="9" cy="20" r="1.5"></circle>
-                        <circle cx="18" cy="20" r="1.5"></circle>
-                        <path d="M2.5 3.5h2l2.2 11.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.2l1.4-7.2H6"></path>
-                    </svg>
-                    <span class="cart-label">Giỏ hàng</span>
-                    @if (Cart.TotalQuantity > 0)
-                    {
-                        <span class="cart-count">@Cart.TotalQuantity</span>
-                    }
-                </a>
-                <button @ref="_menuToggle" class="menu-toggle" type="button" aria-label="Menu điều hướng" aria-expanded="@_menuOpen.ToString().ToLowerInvariant()" aria-controls="store-navigation" @onclick="() => _menuOpen = !_menuOpen">
-                    <span aria-hidden="true">@(_menuOpen ? "✕" : "☰")</span>
-                </button>
-            </div>
+            <HeaderActions @ref="_headerActions"
+                           CartQuantity="Cart.TotalQuantity"
+                           MenuOpen="_menuOpen"
+                           OnToggleMenu="() => _menuOpen = !_menuOpen" />
         </div>
     </header>
 
@@ -120,7 +104,7 @@
 
 @code {
     private bool _menuOpen;
-    private ElementReference _menuToggle;
+    private HeaderActions? _headerActions;
 
     private void CloseMenu() => _menuOpen = false;
 
@@ -129,7 +113,10 @@
         if (args.Key == "Escape" && _menuOpen)
         {
             CloseMenu();
-            await _menuToggle.FocusAsync();
+            if (_headerActions is not null)
+            {
+                await _headerActions.FocusMenuToggleAsync();
+            }
         }
     }
 
