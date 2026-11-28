@@ -1,0 +1,16 @@
+<article>
+    @if (!string.IsNullOrWhiteSpace(Drink.Image))
+    {
+        <img src="@Drink.Image" alt="" loading="lazy" />
+    }
+
+    <h2>@Drink.Name</h2>
+    <p>@(Drink.Price is > 0 ? Drink.Price.Value.ToString("C0", Vietnamese) : "Chưa mở bán")</p>
+</article>
+
+@code {
+    private static readonly CultureInfo Vietnamese = CultureInfo.GetCultureInfo("vi-VN");
+
+    [Parameter, EditorRequired]
+    public Drink Drink { get; set; } = null!;
+}
