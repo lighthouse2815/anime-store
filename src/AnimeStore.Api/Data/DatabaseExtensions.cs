@@ -1,6 +1,4 @@
-using AnimeStore.Api.Data;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace AnimeStore.Api.Data;
 

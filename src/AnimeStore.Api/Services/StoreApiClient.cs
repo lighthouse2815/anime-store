@@ -1,5 +1,4 @@
 using System.Net;
-using System.Net.Http.Json;
 using System.Text.Json;
 using AnimeStore.Api.Models;
 
@@ -118,7 +117,8 @@ public class StoreApiClient(HttpClient httpClient) : IStoreApiClient
     private static async Task<string> ReadErrorMessageAsync(
         HttpResponseMessage response,
         CancellationToken cancellationToken)
-    {        try
+    {
+        try
         {
             using var document = JsonDocument.Parse(
                 await response.Content.ReadAsStringAsync(cancellationToken));

@@ -1,9 +1,6 @@
-using AnimeStore.Api.Data;
 using AnimeStore.Api.Identity;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace AnimeStore.Api.Data;
 

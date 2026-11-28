@@ -1,4 +1,3 @@
-using System.Net.Http.Json;
 using AnimeStore.Api.Models;
 
 namespace AnimeStore.Api.Services;
