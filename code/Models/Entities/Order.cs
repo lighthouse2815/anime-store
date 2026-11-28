@@ -1,7 +1,10 @@
 using System.ComponentModel.DataAnnotations;
+using Microsoft.EntityFrameworkCore;
 
 namespace Koi.Web.Models;
 
+[Index(nameof(Status), nameof(CreatedAt))]
+[Index(nameof(CustomerId), nameof(CreatedAt))]
 public class Order
 {
     public Guid Id { get; set; }
@@ -34,11 +37,14 @@ public class OrderItem
     public Order Order { get; set; } = null!;
 
     public Guid? DrinkId { get; set; }
+
+    [DeleteBehavior(DeleteBehavior.SetNull)]
     public Drink? Drink { get; set; }
 
     [Required, StringLength(250)] 
     public string DrinkName { get; set; } = "";
 
+    [Precision(12, 0)]
     public decimal UnitPrice { get; set; }
     
     public int Quantity { get; set; }
