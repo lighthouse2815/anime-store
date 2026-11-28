@@ -129,7 +129,7 @@ public class AdminApiClient(HttpClient httpClient) : IAdminApiClient
         await EnsureSuccessAsync(response, cancellationToken);
 
         var payload = await response.Content.ReadFromJsonAsync<UploadImageResponse>(cancellationToken)
-            ?? throw new ApiException("Không nhận được đường dẫn ảnh.", response.StatusCode);
+            ?? throw new ApiException("Không nhận được đường dẫn ảnh.");
 
         return payload.Url;
     }
@@ -224,7 +224,7 @@ public class AdminApiClient(HttpClient httpClient) : IAdminApiClient
         await EnsureSuccessAsync(response, cancellationToken);
 
         return await response.Content.ReadFromJsonAsync<T>(cancellationToken)
-            ?? throw new ApiException("Không nhận được dữ liệu từ máy chủ.", response.StatusCode);
+            ?? throw new ApiException("Không nhận được dữ liệu từ máy chủ.");
     }
 
     private static async Task EnsureSuccessAsync(

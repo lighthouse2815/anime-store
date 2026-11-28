@@ -1,12 +1,9 @@
-using System.Net;
 using System.Text.Json;
 
 namespace AnimeStore.Api.Services;
 
-public class ApiException(string message, HttpStatusCode statusCode) : Exception(message)
+public class ApiException(string message) : Exception(message)
 {
-    public HttpStatusCode StatusCode { get; } = statusCode;
-
     public static async Task<ApiException> CreateAsync(
         HttpResponseMessage response,
         CancellationToken cancellationToken = default)
@@ -50,6 +47,6 @@ public class ApiException(string message, HttpStatusCode statusCode) : Exception
             // Giữ thông báo mặc định.
         }
 
-        return new ApiException(message, response.StatusCode);
+        return new ApiException(message);
     }
 }

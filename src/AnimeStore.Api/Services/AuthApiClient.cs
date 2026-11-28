@@ -27,7 +27,7 @@ public class AuthApiClient(HttpClient httpClient) : IAuthApiClient
         }
 
         return await response.Content.ReadFromJsonAsync<AuthResponse>(cancellationToken)
-            ?? throw new ApiException("Không nhận được thông tin đăng nhập.", response.StatusCode);
+            ?? throw new ApiException("Không nhận được thông tin đăng nhập.");
     }
 
     public async Task<AuthResponse> RegisterAsync(
@@ -45,6 +45,6 @@ public class AuthApiClient(HttpClient httpClient) : IAuthApiClient
         }
 
         return await response.Content.ReadFromJsonAsync<AuthResponse>(cancellationToken)
-            ?? throw new ApiException("Không nhận được thông tin đăng ký.", response.StatusCode);
+            ?? throw new ApiException("Không nhận được thông tin đăng ký.");
     }
 }
