@@ -57,8 +57,6 @@ public record UpdateOrderStatusRequest(string Status);
 
 public record UploadImageResponse(string Url);
 
-public record AdminOrderItemDto(string ProductName, decimal UnitPrice, int Quantity, decimal LineTotal);
-
 public class ProductFormModel
 {
     [Required(ErrorMessage = "Vui lòng nhập tên sản phẩm.")]
