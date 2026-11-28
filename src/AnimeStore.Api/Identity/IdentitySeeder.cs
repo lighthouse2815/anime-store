@@ -1,7 +1,4 @@
-using AnimeStore.Api.Identity;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
 
 namespace AnimeStore.Api.Identity;
 
@@ -12,8 +9,7 @@ public static class IdentitySeeder
 
     public static async Task SeedIdentityAsync(
         this IServiceProvider services,
-        IConfiguration configuration,
-        CancellationToken cancellationToken = default)
+        IConfiguration configuration)
     {
         await using var scope = services.CreateAsyncScope();
 

@@ -18,8 +18,7 @@ public class AuthController : ControllerBase
     public async Task<IActionResult> Register(
         RegisterRequest request,
         [FromServices] UserManager<ApplicationUser> userManager,
-        [FromServices] JwtTokenService tokenService,
-        CancellationToken cancellationToken)
+        [FromServices] JwtTokenService tokenService)
     {
         var errors = new Dictionary<string, string[]>();
 
