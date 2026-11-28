@@ -1,7 +1,9 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Text.Json;
 using AnimeStore.Api.Contracts;
+using AnimeStore.Api.Entities;
 
 namespace AnimeStore.Api.Tests;
 
@@ -58,14 +60,33 @@ public class OrderTests(ApiFactory factory) : IClassFixture<ApiFactory>
         Assert.Equal("Confirmed", updated!.Status);
 
         // Huỷ đơn phải hoàn lại tồn kho.
-        await admin.PatchAsJsonAsync(
+        var cancel = await admin.PatchAsJsonAsync(
             $"/api/admin/orders/{summary.Id}/status",
             new UpdateOrderStatusRequest("Cancelled"));
+
+        Assert.Equal(HttpStatusCode.OK, cancel.StatusCode);
+
+        var repeatedCancel = await admin.PatchAsJsonAsync(
+            $"/api/admin/orders/{summary.Id}/status",
+            new UpdateOrderStatusRequest("Cancelled"));
+
+        Assert.Equal(HttpStatusCode.OK, repeatedCancel.StatusCode);
+        var repeatedResult = await repeatedCancel.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal((int)OrderStatus.Cancelled, repeatedResult.GetProperty("status").GetInt32());
 
         var afterCancel = await customer.GetFromJsonAsync<ProductDetailDto>(
             "/api/products/figure-gojo-satoru-hidden-inventory");
 
         Assert.Equal(publicProduct!.Stock, afterCancel!.Stock);
+
+        var reopen = await admin.PatchAsJsonAsync(
+            $"/api/admin/orders/{summary.Id}/status",
+            new UpdateOrderStatusRequest("Confirmed"));
+
+        Assert.Equal(HttpStatusCode.OK, reopen.StatusCode);
+        var afterReopen = await customer.GetFromJsonAsync<ProductDetailDto>(
+            "/api/products/figure-gojo-satoru-hidden-inventory");
+        Assert.Equal(publicProduct.Stock - 1, afterReopen!.Stock);
     }
 
     [Fact]

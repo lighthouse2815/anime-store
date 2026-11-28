@@ -39,6 +39,7 @@ builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddScoped<CategoryService>();
 builder.Services.AddScoped<ProductService>();
 builder.Services.AddScoped<ImageUploadService>();
+builder.Services.AddScoped<OrderService>();
 builder.Services.AddSingleton<JwtTokenService>();
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
