@@ -29,7 +29,7 @@ else
     <div class="table-wrap" role="region" aria-label="Danh sách đơn hàng" tabindex="0">
         <table class="admin-table">
             <thead>
-                <tr><th scope="col">Mã đơn</th><th scope="col">Khách hàng</th><th scope="col">Chi nhánh</th><th scope="col">Thời gian</th><th scope="col">Trạng thái</th></tr>
+                <tr><th scope="col">Mã đơn</th><th scope="col">Khách hàng</th><th scope="col">Thời gian</th><th scope="col">Trạng thái</th></tr>
             </thead>
             <tbody>
                 @foreach (var order in result.Orders)
@@ -37,7 +37,6 @@ else
                     <tr>
                         <td><a href="/admin/don-hang/@order.Id" aria-label="Chi tiết đơn @order.Id">@order.Id.ToString("D")[..8]</a></td>
                         <td>@order.CustomerName</td>
-                        <td>@order.StoreName</td>
                         <td>@AdminOrderDisplay.CreatedAt(order.CreatedAt)</td>
                         <td>@AdminOrderDisplay.Status(order.Status)</td>
                     </tr>

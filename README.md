@@ -2,7 +2,7 @@
 
 ## Giao diện Blazor trong `code/`
 
-Trang `/` và `/do-uong` hiển thị thực đơn từ PostgreSQL, hỗ trợ tìm theo tên, lọc danh mục và phân trang. Khách có thể thêm món vào giỏ, chọn chi nhánh, đặt nhận tại quầy hoặc giao tận nơi và xem mã đơn sau khi gửi.
+Trang `/` và `/do-uong` hiển thị thực đơn từ PostgreSQL, hỗ trợ tìm theo tên, lọc danh mục và phân trang. Khách có thể thêm món vào giỏ, đặt nhận tại quầy hoặc giao tận nơi và xem mã đơn sau khi gửi.
 
 ```bash
 docker compose up -d

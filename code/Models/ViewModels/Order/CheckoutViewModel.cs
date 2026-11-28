@@ -8,8 +8,6 @@ public class CheckoutViewModel
 
     public Guid OrderId { get; set; }
 
-    public Guid StoreId { get; set; }
-
     public List<CartItem> Items { get; set; } = [];
 
     [Required(ErrorMessage = "Nhập tên người nhận."), StringLength(150)]

@@ -5,10 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Koi.Web.Services;
 
-public class OrderService(
-    ApplicationDbContext database,
-    StoreService storeService
-)
+public class OrderService(ApplicationDbContext database)
 {
     public async Task<(List<Order> Orders, int Page, int PageCount)> GetAdminListAsync(OrderStatus? status, int page)
     {
@@ -90,11 +87,6 @@ public class OrderService(
         if (checkout.Fulfillment == FulfillmentMethod.Delivery && string.IsNullOrWhiteSpace(checkout.DeliveryAddress))
             throw new AppException(ErrorCode.ORDER_ADDRESS_REQUIRED);
 
-        var store = await storeService.GetStoreAcceptingOrdersAsync(checkout.StoreId);
-
-        if (store == null)
-            throw new AppException( ErrorCode.ORDER_BRANCH_UNAVAILABLE);
-
         var drinks = (await GetCartLinesAsync(drinkIds)).ToDictionary(drink => drink.DrinkId);
 
         if (drinks.Count != drinkIds.Length)
@@ -107,9 +99,6 @@ public class OrderService(
         {
             Id = checkout.OrderId,
             CustomerId = customerId,
-            StoreId = store!.Id,
-            StoreName = store.Name,
-            StoreAddress = store.Address,
             CustomerName = checkout.CustomerName.Trim(),
             CustomerPhone = checkout.CustomerPhone.Trim(),
             Fulfillment = checkout.Fulfillment,

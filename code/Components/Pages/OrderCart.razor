@@ -43,67 +43,45 @@
         </ul>
         <p class="cart-total"><span>Tạm tính</span> <strong>@FormatPrice(items.Sum(item => item.Drink.Price * item.Quantity))</strong></p>
 
-        @if (Stores.Count == 0)
-        {
-            <p>Hiện chưa có chi nhánh nhận đơn.</p>
-        }
-        else
-        {
-            <EditForm Model="checkout" OnValidSubmit="PlaceOrderAsync" class="checkout">
-                <DataAnnotationsValidator />
-                <ValidationSummary />
-                <fieldset disabled="@isSubmitting">
-                    <legend>Thông tin nhận hàng</legend>
+        <EditForm Model="checkout" OnValidSubmit="PlaceOrderAsync" class="checkout">
+            <DataAnnotationsValidator />
+            <ValidationSummary />
+            <fieldset disabled="@isSubmitting">
+                <legend>Thông tin nhận hàng</legend>
+                <div class="field">
+                    <label for="customer-name">Họ tên</label>
+                    <InputText id="customer-name" @bind-Value="checkout.CustomerName" autocomplete="name" maxlength="150" />
+                </div>
+                <div class="field">
+                    <label for="customer-phone">Số điện thoại</label>
+                    <InputText id="customer-phone" type="tel" @bind-Value="checkout.CustomerPhone" autocomplete="tel" maxlength="30" />
+                </div>
+                <div class="field">
+                    <label for="fulfillment">Cách nhận</label>
+                    <InputSelect id="fulfillment" @bind-Value="checkout.Fulfillment">
+                        <option value="@FulfillmentMethod.Pickup">Nhận tại quầy</option>
+                        <option value="@FulfillmentMethod.Delivery">Giao tận nơi</option>
+                    </InputSelect>
+                </div>
+                @if (checkout.Fulfillment == FulfillmentMethod.Delivery)
+                {
                     <div class="field">
-                        <label for="store">Chi nhánh</label>
-                        <InputSelect id="store" @bind-Value="checkout.StoreId">
-                            <option value="@Guid.Empty">Chọn chi nhánh</option>
-                            @foreach (var store in Stores)
-                            {
-                                <option value="@store.Id">@store.Name</option>
-                            }
-                        </InputSelect>
-                        @if (Stores.FirstOrDefault(store => store.Id == checkout.StoreId) is { } selectedStore)
-                        {
-                            <p class="store-address">@selectedStore.Address</p>
-                        }
+                        <label for="delivery-address">Địa chỉ giao hàng</label>
+                        <InputText id="delivery-address" @bind-Value="checkout.DeliveryAddress" autocomplete="street-address" maxlength="2000" required />
                     </div>
-                    <div class="field">
-                        <label for="customer-name">Họ tên</label>
-                        <InputText id="customer-name" @bind-Value="checkout.CustomerName" autocomplete="name" maxlength="150" />
-                    </div>
-                    <div class="field">
-                        <label for="customer-phone">Số điện thoại</label>
-                        <InputText id="customer-phone" type="tel" @bind-Value="checkout.CustomerPhone" autocomplete="tel" maxlength="30" />
-                    </div>
-                    <div class="field">
-                        <label for="fulfillment">Cách nhận</label>
-                        <InputSelect id="fulfillment" @bind-Value="checkout.Fulfillment">
-                            <option value="@FulfillmentMethod.Pickup">Nhận tại quầy</option>
-                            <option value="@FulfillmentMethod.Delivery">Giao tận nơi</option>
-                        </InputSelect>
-                    </div>
-                    @if (checkout.Fulfillment == FulfillmentMethod.Delivery)
-                    {
-                        <div class="field">
-                            <label for="delivery-address">Địa chỉ giao hàng</label>
-                            <InputText id="delivery-address" @bind-Value="checkout.DeliveryAddress" autocomplete="street-address" maxlength="2000" required />
-                        </div>
-                    }
-                    <div class="field">
-                        <label for="order-note">Ghi chú (không bắt buộc)</label>
-                        <InputTextArea id="order-note" @bind-Value="checkout.Note" maxlength="1000" rows="2" />
-                    </div>
-                    <p>Thanh toán khi nhận hàng.</p>
-                    <button type="submit">@(isSubmitting ? "Đang gửi…" : "Đặt món")</button>
-                </fieldset>
-            </EditForm>
-        }
+                }
+                <div class="field">
+                    <label for="order-note">Ghi chú (không bắt buộc)</label>
+                    <InputTextArea id="order-note" @bind-Value="checkout.Note" maxlength="1000" rows="2" />
+                </div>
+                <p>Thanh toán khi nhận hàng.</p>
+                <button type="submit">@(isSubmitting ? "Đang gửi…" : "Đặt món")</button>
+            </fieldset>
+        </EditForm>
     }
 </aside>
 
 @code {
-    [Parameter, EditorRequired] public IReadOnlyList<Store> Stores { get; set; } = [];
     [Parameter] public EventCallback<int> QuantityChanged { get; set; }
 
     private static readonly CultureInfo Vietnamese = CultureInfo.GetCultureInfo("vi-VN");

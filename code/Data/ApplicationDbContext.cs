@@ -13,8 +13,6 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     : IdentityDbContext<IdentityUser<Guid>, IdentityRole<Guid>, Guid>(options)
 {
     public DbSet<NewsArticle> NewsArticles => Set<NewsArticle>();
-    public DbSet<StoreCity> StoreCities => Set<StoreCity>();
-    public DbSet<Store> Stores => Set<Store>();
     public DbSet<Menu> Menus => Set<Menu>();
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<Drink> Drinks => Set<Drink>();
@@ -24,7 +22,6 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
-        builder.Entity<Store>().HasOne(value => value.City).WithMany().OnDelete(DeleteBehavior.Restrict);
         builder.Entity<Menu>().HasIndex(value => value.SortOrder);
         builder.Entity<Category>().ToTable("Category");
         builder.Entity<Drink>().HasOne(value => value.Category).WithMany(value => value.Drinks).OnDelete(DeleteBehavior.Restrict);
@@ -32,7 +29,6 @@ public class ApplicationDbContext(DbContextOptions<ApplicationDbContext> options
         builder.Entity<Drink>().Property(value => value.Price).HasPrecision(12, 0);
         builder.Entity<OrderItem>().HasOne(value => value.Drink).WithMany().OnDelete(DeleteBehavior.SetNull);
         builder.Entity<OrderItem>().Property(value => value.UnitPrice).HasPrecision(12, 0);
-        builder.Entity<Order>().HasOne(value => value.Store).WithMany().OnDelete(DeleteBehavior.SetNull);
         builder.Entity<Order>().HasIndex(value => new { value.Status, value.CreatedAt });
         builder.Entity<Order>().HasIndex(value => new { value.CustomerId, value.CreatedAt });
         var articles = builder.Entity<NewsArticle>();

@@ -18,7 +18,6 @@ else
         <div><dt>Mã đơn</dt><dd>@order.Id</dd></div>
         <div><dt>Trạng thái</dt><dd>@AdminOrderDisplay.Status(order.Status)</dd></div>
         <div><dt>Thời gian</dt><dd>@AdminOrderDisplay.CreatedAt(order.CreatedAt)</dd></div>
-        <div><dt>Chi nhánh</dt><dd>@order.StoreName</dd></div>
         <div><dt>Khách hàng</dt><dd>@order.CustomerName</dd></div>
         <div><dt>Số điện thoại</dt><dd>@order.CustomerPhone</dd></div>
         <div><dt>Cách nhận</dt><dd>@(order.Fulfillment == FulfillmentMethod.Delivery ? "Giao tận nơi" : "Nhận tại quầy")</dd></div>

@@ -81,13 +81,12 @@
             }
         }
     </section>
-    <OrderCart Stores="stores" QuantityChanged="quantity => cartQuantity = quantity" @ref="cart" />
+    <OrderCart QuantityChanged="quantity => cartQuantity = quantity" @ref="cart" />
 </div>
 
 @code {
     private static readonly CultureInfo Vietnamese = CultureInfo.GetCultureInfo("vi-VN");
     private DrinkPageViewModel? menu;
-    private IReadOnlyList<Store> stores = [];
     private OrderCart? cart;
     private string? search;
     private Guid? categoryId;
@@ -113,10 +112,7 @@
         {
             await using var scope = Scopes.CreateAsyncScope();
             var drinks = scope.ServiceProvider.GetRequiredService<DrinkService>();
-            var branches = scope.ServiceProvider.GetRequiredService<StoreService>();
-            var pageData = await drinks.GetPageAsync(filterCategory, page, filterSearch);
-            stores = await branches.GetStoresAcceptingOrdersAsync();
-            menu = pageData;
+            menu = await drinks.GetPageAsync(filterCategory, page, filterSearch);
         }
         catch (Exception exception)
         {

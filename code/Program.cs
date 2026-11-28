@@ -21,7 +21,6 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.AccessDeniedPath = "/admin/tu-choi";
 });
 builder.Services.AddAuthorization();
-builder.Services.AddScoped<StoreService>();
 builder.Services.AddScoped<OrderService>();
 builder.Services.AddScoped<DrinkService>();
 builder.Services.AddProblemDetails();

@@ -17,9 +17,6 @@ public record ErrorCode(string Code, string Message)
     public static readonly ErrorCode ORDER_ADDRESS_REQUIRED =
         new("ORDER_ADDRESS_REQUIRED", "Nhập địa chỉ giao hàng.");
 
-    public static readonly ErrorCode ORDER_BRANCH_UNAVAILABLE =
-        new("ORDER_BRANCH_UNAVAILABLE", "Chi nhánh không còn nhận đơn. Vui lòng chọn chi nhánh khác.");
-
     public static readonly ErrorCode ORDER_CART_EMPTY =
         new("ORDER_CART_EMPTY", "Giỏ hàng đang trống.");
 
