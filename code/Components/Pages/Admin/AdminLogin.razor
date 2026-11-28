@@ -6,9 +6,9 @@
 @inject NavigationManager Navigation
 
 <PageTitle>Đăng nhập quản trị</PageTitle>
-<h1>Đăng nhập quản trị</h1>
 
-<EditForm Model="Credentials" FormName="admin-login" OnValidSubmit="LoginAsync" class="admin-form notice">
+<EditForm Model="Credentials" FormName="admin-login" OnValidSubmit="LoginAsync" class="admin-form admin-login notice">
+    <h1>Đăng nhập quản trị</h1>
     <DataAnnotationsValidator />
     <ValidationSummary />
     @if (error)

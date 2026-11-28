@@ -53,11 +53,11 @@ else
             <tbody>
                 @foreach (var item in order.Items)
                 {
-                    <tr><td>@item.DrinkName</td><td>@item.Quantity</td><td>@FormatPrice(item.UnitPrice)</td></tr>
+                    <tr><td>@item.DrinkName</td><td>@item.Quantity</td><td class="table-price">@FormatPrice(item.UnitPrice)</td></tr>
                 }
             </tbody>
             <tfoot>
-                <tr><th scope="row" colspan="2">Tạm tính</th><td>@FormatPrice(order.Items.Sum(item => item.UnitPrice * item.Quantity))</td></tr>
+                <tr><th scope="row" colspan="2">Tạm tính</th><td class="table-price">@FormatPrice(order.Items.Sum(item => item.UnitPrice * item.Quantity))</td></tr>
             </tfoot>
         </table>
     </div>

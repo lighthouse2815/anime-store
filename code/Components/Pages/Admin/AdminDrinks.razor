@@ -43,7 +43,7 @@ else
                     <tr>
                         <th scope="row">@drink.Name</th>
                         <td>@drink.Category.Name</td>
-                        <td>@(drink.Price is > 0 ? drink.Price.Value.ToString("C0", Vietnamese) : "Chưa mở bán")</td>
+                        <td class="table-price">@(drink.Price is > 0 ? drink.Price.Value.ToString("C0", Vietnamese) : "Chưa mở bán")</td>
                         <td><a href="/admin/thuc-don/@drink.Id" aria-label="Sửa @drink.Name">Sửa</a></td>
                     </tr>
                 }

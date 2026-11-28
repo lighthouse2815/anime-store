@@ -38,7 +38,7 @@ a:hover { color: var(--accent-hover); }
 .site-nav a { color: var(--ink); }
 .site-nav a:hover { color: var(--accent-hover); }
 .site-nav, .admin-toolbar, .admin-toolbar nav { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem 1rem; }
-.site-nav a, .admin-toolbar a { text-underline-offset: .25em; }
+.site-nav a { text-underline-offset: .25em; }
 
 main { padding-block: clamp(1.5rem, 4vw, 3rem); }
 .menu-heading {
@@ -135,20 +135,54 @@ button:disabled { opacity: .52; cursor: default; }
 .cart-message { color: var(--error); background: #3c1e29; }
 .confirmation { color: var(--accent-hover); background: var(--accent-surface); }
 
-.admin-toolbar { justify-content: space-between; margin-bottom: 1.5rem; }
-.admin-toolbar a.active { font-weight: 750; }
+.admin-shell { max-width: 66rem; margin-inline: auto; }
+.admin-shell h1 { font-size: clamp(1.85rem, 4vw, 2.75rem); }
+.admin-toolbar {
+    justify-content: space-between;
+    gap: .5rem;
+    margin-bottom: 1.5rem;
+    padding: .6rem;
+    border: 1px solid var(--border);
+    border-radius: .75rem;
+    background: var(--surface);
+}
+.admin-toolbar nav { gap: .25rem; }
+.admin-toolbar a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    padding-inline: .7rem;
+    border-radius: .5rem;
+    color: var(--muted);
+    font-weight: 650;
+    text-decoration: none;
+}
+.admin-toolbar a:hover, .admin-toolbar a.active { background: var(--accent-surface); color: var(--accent); }
+.admin-toolbar form { margin-inline-start: auto; }
 .admin-form { display: grid; gap: .75rem; max-width: 30rem; margin-block: 1.5rem; }
 .admin-form .validation-errors { margin-block: 0; }
 .admin-form > button { justify-self: start; }
+.admin-login {
+    max-width: 27rem;
+    gap: 1rem;
+    margin: clamp(1rem, 6vh, 4rem) auto 0;
+    padding: clamp(1rem, 4vw, 2rem);
+}
+.admin-login h1 { font-size: clamp(1.6rem, 5vw, 2rem); margin-bottom: .25rem; }
+.admin-login > button { justify-self: stretch; }
 .field-help { color: var(--muted); font-size: .875rem; }
-.admin-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: .75rem; }
+.admin-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: .75rem; margin-block: 1.25rem; }
+.admin-summary dt { color: var(--muted); font-size: .875rem; }
 .admin-summary dd { margin: 0; font-size: 1.75rem; font-weight: 750; }
-.admin-filters, .admin-actions { display: flex; align-items: end; flex-wrap: wrap; gap: .75rem; margin-block: 1rem; }
+.admin-filters, .admin-actions { display: flex; align-items: end; flex-wrap: wrap; gap: .75rem; margin-block: 1.25rem; }
+.admin-filters .field { flex: 1 1 12rem; max-width: 18rem; }
 .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: .75rem; background: var(--surface); }
-.admin-table { width: 100%; border-collapse: collapse; text-align: left; }
+.admin-table { width: 100%; min-width: 22rem; border-collapse: collapse; text-align: left; }
 .admin-table th, .admin-table td { padding: .75rem; }
 .admin-table thead, .admin-table tfoot { background: var(--surface-raised); }
 .admin-table tbody tr + tr { border-top: 1px solid var(--border); }
+.table-price { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .admin-order-info { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); gap: 1rem; }
 .admin-order-info dt { color: var(--muted); }
 .admin-order-info dd { margin: 0; overflow-wrap: anywhere; }
@@ -165,6 +199,12 @@ button:disabled { opacity: .52; cursor: default; }
     .menu-heading { gap: .55rem .75rem; margin-bottom: 1rem; }
     .filters { grid-template-columns: minmax(0, 1fr) auto; gap: .65rem; padding: .75rem; }
     .filters .field:first-child { grid-column: 1 / -1; }
+    .admin-toolbar nav { flex: 1 0 100%; }
+    .admin-toolbar a { flex: 1 1 auto; padding-inline: .35rem; }
+    .admin-filters .field { flex-basis: 10rem; max-width: none; }
+    .admin-filters > button { flex: 1 0 auto; }
+    .admin-table { font-size: .875rem; }
+    .admin-table th, .admin-table td { padding: .6rem .5rem; }
 }
 
 @media (max-width: 32rem) {
