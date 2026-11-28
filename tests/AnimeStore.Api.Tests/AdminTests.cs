@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using AnimeStore.Api.Contracts;
+using Microsoft.AspNetCore.Mvc;
 
 namespace AnimeStore.Api.Tests;
 
@@ -70,6 +71,27 @@ public class AdminTests(ApiFactory factory) : IClassFixture<ApiFactory>
         var response = await admin.DeleteAsync("/api/admin/categories/1");
 
         Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Danh_muc_tra_ve_loi_kiem_tra_du_lieu_va_khong_tim_thay()
+    {
+        var admin = await factory.CreateAdminClientAsync();
+
+        var invalid = await admin.PostAsJsonAsync(
+            "/api/admin/categories",
+            new CategoryUpsertRequest(" ", null, null, 1));
+
+        Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
+        var validation = await invalid.Content.ReadFromJsonAsync<ValidationProblemDetails>();
+        Assert.NotNull(validation);
+        Assert.Equal("Vui lòng nhập tên danh mục.", Assert.Single(validation.Errors["Name"]));
+
+        var missing = await admin.DeleteAsync("/api/admin/categories/2147483647");
+
+        Assert.Equal(HttpStatusCode.NotFound, missing.StatusCode);
+        var problem = await missing.Content.ReadFromJsonAsync<ProblemDetails>();
+        Assert.Equal(404, problem?.Status);
     }
 
     [Fact]

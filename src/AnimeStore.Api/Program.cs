@@ -1,6 +1,7 @@
 using System.Text;
 using AnimeStore.Api.Services;
 using AnimeStore.Api.Data;
+using AnimeStore.Api.Filters;
 using AnimeStore.Api.Identity;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using AnimeStore.Api.Components;
@@ -33,8 +34,9 @@ builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<AuthenticationStateProvider>(sp => sp.GetRequiredService<AuthService>());
 builder.Services.AddScoped<CartService>();
 
-builder.Services.AddControllers();
+builder.Services.AddControllers(options => options.Filters.Add(new AppExceptionFilter()));
 builder.Services.AddInfrastructure(builder.Configuration);
+builder.Services.AddScoped<CategoryService>();
 builder.Services.AddSingleton<JwtTokenService>();
 builder.Services.AddOpenApi();
 builder.Services.AddProblemDetails();
