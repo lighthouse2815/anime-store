@@ -217,3 +217,101 @@ button:disabled { opacity: .52; cursor: default; }
 @media (forced-colors: active) {
     select { appearance: auto; background-image: none; }
 }
+
+.orders-heading {
+    padding: clamp(1.25rem, 4vw, 2.25rem);
+    margin-bottom: 1.25rem;
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    background: radial-gradient(ellipse at top right, var(--accent-surface), transparent 70%), var(--surface);
+}
+
+.orders-heading p, .orders-toolbar p {
+    margin: .35rem 0 0;
+    color: var(--muted);
+}
+
+.orders-panel {
+    border: 1px solid var(--border);
+    border-radius: 1rem;
+    background: var(--surface);
+}
+
+.orders-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: clamp(1rem, 3vw, 1.5rem);
+}
+
+.orders-toolbar h2 {
+    margin: 0;
+    font-size: 1.125rem;
+}
+
+.orders-toolbar p { font-size: .875rem; }
+.orders-toolbar .admin-filters { margin: 0; }
+
+.orders-table {
+    overflow-x: auto;
+    border-top: 1px solid var(--border);
+    border-radius: 0 0 1rem 1rem;
+}
+
+.orders-table .admin-table { min-width: 28rem; }
+.orders-table th, .orders-table td { padding: .9rem clamp(.75rem, 2vw, 1.5rem); }
+.orders-table th { font-size: .875rem; color: var(--muted); }
+.orders-table tbody tr:hover, .orders-table tbody tr:focus-within { background: var(--surface-raised); }
+.order-customer { overflow-wrap: anywhere; }
+.order-time { color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.order-link {
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-decoration: none;
+}
+
+.order-link:hover, .order-link:focus-visible { text-decoration: underline; }
+
+.order-status {
+    display: inline-block;
+    padding: .25rem .65rem;
+    border-radius: 999px;
+    background: var(--accent-surface);
+    color: var(--accent-hover);
+    font-size: .8125rem;
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+.order-status[data-status="Preparing"] { background: #46321d; color: #ffd38a; }
+.order-status[data-status="Completed"] { background: #203c34; color: #a5eed0; }
+.order-status[data-status="Cancelled"] { background: #452934; color: var(--error); }
+
+.orders-empty, .orders-pagination {
+    border-top: 1px solid var(--border);
+    margin: 0;
+    padding: 1rem;
+    text-align: center;
+}
+
+.orders-empty { padding-block: 2.5rem; }
+.orders-empty h3 { margin: 0 0 .35rem; font-size: 1rem; }
+
+.orders-pagination a {
+    padding: .35rem .7rem;
+    border: 1px solid var(--border);
+    border-radius: .5rem;
+    text-decoration: none;
+}
+
+.orders-pagination a:hover { background: var(--accent-surface); }
+
+@media (max-width: 36rem) {
+    .orders-toolbar .admin-filters { width: 100%; }
+    .orders-table .admin-table { min-width: 22rem; }
+    .orders-table th, .orders-table td { padding: .75rem .55rem; }
+    .order-time { white-space: normal; }
+}

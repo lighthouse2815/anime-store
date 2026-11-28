@@ -4,62 +4,87 @@
 @inject OrderService Orders
 
 <PageTitle>Đơn hàng · Quản trị</PageTitle>
-<h1>Đơn hàng</h1>
+<section class="orders-page" aria-labelledby="orders-title">
+    <header class="orders-heading">
+        <h1 id="orders-title">Đơn hàng</h1>
+        <p>Theo dõi và xử lý đơn đặt đồ uống.</p>
+    </header>
 
-<form class="admin-filters" method="get" action="/admin/don-hang">
-    <div class="field">
-        <label for="order-status">Trạng thái</label>
-        <select name="status" id="order-status">
-            <option value="">Tất cả trạng thái</option>
-            @foreach (var status in Enum.GetValues<OrderStatus>())
-            {
-                <option value="@status" selected="@(status == filter)">@AdminOrderDisplay.Status(status)</option>
-            }
-        </select>
-    </div>
-    <button type="submit">Lọc đơn hàng</button>
-</form>
+    <div class="orders-panel">
+        <div class="orders-toolbar">
+            <div>
+                <h2>Danh sách đơn hàng</h2>
+                <p>@result.Orders.Count đơn trên trang này</p>
+            </div>
 
-@if (result.Orders.Count == 0)
-{
-    <p class="notice">Không có đơn hàng phù hợp.</p>
-}
-else
-{
-    <div class="table-wrap" role="region" aria-label="Danh sách đơn hàng" tabindex="0">
-        <table class="admin-table">
-            <thead>
-                <tr><th scope="col">Mã đơn</th><th scope="col">Khách hàng</th><th scope="col">Thời gian</th><th scope="col">Trạng thái</th></tr>
-            </thead>
-            <tbody>
-                @foreach (var order in result.Orders)
+            <form class="admin-filters" method="get" action="/admin/don-hang">
+                <div class="field">
+                    <label for="order-status">Trạng thái</label>
+                    <select name="status" id="order-status">
+                        <option value="">Tất cả trạng thái</option>
+                        @foreach (var status in Enum.GetValues<OrderStatus>())
+                        {
+                            <option value="@status" selected="@(status == filter)">@AdminOrderDisplay.Status(status)</option>
+                        }
+                    </select>
+                </div>
+                <button type="submit">Lọc đơn hàng</button>
+            </form>
+        </div>
+
+        @if (result.Orders.Count == 0)
+        {
+            <div class="orders-empty">
+                <h3>Không có đơn hàng phù hợp</h3>
+                @if (filter is not null)
                 {
-                    <tr>
-                        <td><a href="/admin/don-hang/@order.Id" aria-label="Chi tiết đơn @order.Id">@order.Id.ToString("D")[..8]</a></td>
-                        <td>@order.CustomerName</td>
-                        <td>@AdminOrderDisplay.CreatedAt(order.CreatedAt)</td>
-                        <td>@AdminOrderDisplay.Status(order.Status)</td>
-                    </tr>
+                    <a href="/admin/don-hang">Xem tất cả đơn hàng</a>
                 }
-            </tbody>
-        </table>
-    </div>
-}
+            </div>
+        }
+        else
+        {
+            <div class="orders-table" role="region" aria-label="Danh sách đơn hàng" tabindex="0">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Mã đơn</th>
+                            <th scope="col">Khách hàng</th>
+                            <th scope="col">Thời gian</th>
+                            <th scope="col">Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var order in result.Orders)
+                        {
+                            <tr>
+                                <td><a class="order-link" href="/admin/don-hang/@order.Id" aria-label="Chi tiết đơn @order.Id">#@(order.Id.ToString("D")[..8])</a></td>
+                                <td class="order-customer">@order.CustomerName</td>
+                                <td class="order-time">@AdminOrderDisplay.CreatedAt(order.CreatedAt)</td>
+                                <td><span class="order-status" data-status="@order.Status">@AdminOrderDisplay.Status(order.Status)</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
 
-@if (result.PageCount > 1)
-{
-    <nav class="pagination" aria-label="Phân trang đơn hàng">
-        @if (result.Page > 1)
+        @if (result.PageCount > 1)
         {
-            <a href="@PageUrl(result.Page - 1)">Trang trước</a>
+            <nav class="pagination orders-pagination" aria-label="Phân trang đơn hàng">
+                @if (result.Page > 1)
+                {
+                    <a href="@PageUrl(result.Page - 1)" rel="prev">Trang trước</a>
+                }
+                <span>Trang @result.Page / @result.PageCount</span>
+                @if (result.Page < result.PageCount)
+                {
+                    <a href="@PageUrl(result.Page + 1)" rel="next">Trang sau</a>
+                }
+            </nav>
         }
-        <span>Trang @result.Page / @result.PageCount</span>
-        @if (result.Page < result.PageCount)
-        {
-            <a href="@PageUrl(result.Page + 1)">Trang sau</a>
-        }
-    </nav>
-}
+    </div>
+</section>
 
 @code {
     [SupplyParameterFromQuery] private string? Status { get; set; }
