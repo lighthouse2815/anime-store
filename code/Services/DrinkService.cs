@@ -29,7 +29,7 @@ public class DrinkService(ApplicationDbContext database)
 
         var drinks = await query
             .Include(value => value.Category)
-            .OrderBy(value => value.Category.SortOrder)
+            .OrderBy(value => value.Category.Name)
             .ThenBy(value => value.CategoryId)
             .ThenBy(value => value.SortOrder)
             .ThenBy(value => value.Id)
@@ -83,5 +83,5 @@ public class DrinkService(ApplicationDbContext database)
     }
 
     private IOrderedQueryable<Category> Categories() =>
-        database.Categories.AsNoTracking().OrderBy(category => category.SortOrder).ThenBy(category => category.Id);
+        database.Categories.AsNoTracking().OrderBy(category => category.Name).ThenBy(category => category.Id);
 }

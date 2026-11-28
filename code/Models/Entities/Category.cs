@@ -12,12 +12,5 @@ public class Category
     [StringLength(500)]
     public string Icon { get; set; } = "";
 
-    [Required, StringLength(500)]
-    public string Image { get; set; } = "";
-
-    public bool ShowOnHome { get; set; }
-
-    public int SortOrder { get; set; }
-
     public List<Drink> Drinks { get; set; } = [];
 }
