@@ -17,6 +17,8 @@ Tạo cơ sở dữ liệu `koi_web` một lần và điền mật khẩu Postgr
 
 Đặt `Admin__Email` và `Admin__Password` trong môi trường trước khi chạy ứng dụng ở chế độ `Development` để tạo tài khoản quản trị lần đầu. Dùng email và mật khẩu đó để đăng nhập tại <http://localhost:5092/admin>.
 
+Trang **Đơn hàng** cho phép lọc theo trạng thái, xem món và thông tin nhận hàng, rồi cập nhật đơn sang đang chuẩn bị, hoàn tất hoặc đã hủy.
+
 ## Phiên bản AnimeStore trước đây
 
 Drink Store dùng Razor và luồng đặt đồ uống từ dự án Koi, chạy trên ASP.NET Core, EF Core và PostgreSQL. Ứng dụng giữ API và lịch sử đơn anime trước đây.

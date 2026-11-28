@@ -1,0 +1,79 @@
+@page "/admin/don-hang"
+@attribute [Authorize(Roles = DatabaseInitializer.AdminRole)]
+@layout AdminLayout
+@inject OrderService Orders
+
+<PageTitle>Đơn hàng · Quản trị</PageTitle>
+<h1>Đơn hàng</h1>
+
+<form class="admin-filters" method="get" action="/admin/don-hang">
+    <div class="field">
+        <label for="order-status">Trạng thái</label>
+        <select name="status" id="order-status">
+            <option value="">Tất cả trạng thái</option>
+            @foreach (var status in Enum.GetValues<OrderStatus>())
+            {
+                <option value="@status" selected="@(status == filter)">@AdminOrderDisplay.Status(status)</option>
+            }
+        </select>
+    </div>
+    <button type="submit">Lọc đơn hàng</button>
+</form>
+
+@if (result.Orders.Count == 0)
+{
+    <p class="notice">Không có đơn hàng phù hợp.</p>
+}
+else
+{
+    <div class="table-wrap" role="region" aria-label="Danh sách đơn hàng" tabindex="0">
+        <table class="admin-table">
+            <thead>
+                <tr><th scope="col">Mã đơn</th><th scope="col">Khách hàng</th><th scope="col">Chi nhánh</th><th scope="col">Thời gian</th><th scope="col">Trạng thái</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var order in result.Orders)
+                {
+                    <tr>
+                        <td><a href="/admin/don-hang/@order.Id" aria-label="Chi tiết đơn @order.Id">@order.Id.ToString("D")[..8]</a></td>
+                        <td>@order.CustomerName</td>
+                        <td>@order.StoreName</td>
+                        <td>@AdminOrderDisplay.CreatedAt(order.CreatedAt)</td>
+                        <td>@AdminOrderDisplay.Status(order.Status)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@if (result.PageCount > 1)
+{
+    <nav class="pagination" aria-label="Phân trang đơn hàng">
+        @if (result.Page > 1)
+        {
+            <a href="@PageUrl(result.Page - 1)">Trang trước</a>
+        }
+        <span>Trang @result.Page / @result.PageCount</span>
+        @if (result.Page < result.PageCount)
+        {
+            <a href="@PageUrl(result.Page + 1)">Trang sau</a>
+        }
+    </nav>
+}
+
+@code {
+    [SupplyParameterFromQuery] private string? Status { get; set; }
+    [SupplyParameterFromQuery] private int? Page { get; set; }
+
+    private OrderStatus? filter;
+    private (List<Order> Orders, int Page, int PageCount) result = ([], 1, 1);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        filter = Enum.TryParse<OrderStatus>(Status, out var status) && Enum.IsDefined(status) ? status : null;
+        result = await Orders.GetAdminListAsync(filter, Page ?? 1);
+    }
+
+    private string PageUrl(int page) => $"/admin/don-hang?page={page}&status={filter}";
+}

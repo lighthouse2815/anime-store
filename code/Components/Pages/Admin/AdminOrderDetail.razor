@@ -1,0 +1,105 @@
+@page "/admin/don-hang/{Id:guid}"
+@attribute [Authorize(Roles = DatabaseInitializer.AdminRole)]
+@layout AdminLayout
+@inject OrderService Orders
+@inject NavigationManager Navigation
+
+<PageTitle>Chi tiết đơn hàng · Quản trị</PageTitle>
+<a href="/admin/don-hang">Danh sách đơn hàng</a>
+<h1>Chi tiết đơn hàng</h1>
+
+@if (order is null)
+{
+    <p class="notice">Không tìm thấy đơn hàng.</p>
+}
+else
+{
+    <dl class="notice admin-order-info">
+        <div><dt>Mã đơn</dt><dd>@order.Id</dd></div>
+        <div><dt>Trạng thái</dt><dd>@AdminOrderDisplay.Status(order.Status)</dd></div>
+        <div><dt>Thời gian</dt><dd>@AdminOrderDisplay.CreatedAt(order.CreatedAt)</dd></div>
+        <div><dt>Chi nhánh</dt><dd>@order.StoreName</dd></div>
+        <div><dt>Khách hàng</dt><dd>@order.CustomerName</dd></div>
+        <div><dt>Số điện thoại</dt><dd>@order.CustomerPhone</dd></div>
+        <div><dt>Cách nhận</dt><dd>@(order.Fulfillment == FulfillmentMethod.Delivery ? "Giao tận nơi" : "Nhận tại quầy")</dd></div>
+        @if (order.Fulfillment == FulfillmentMethod.Delivery)
+        {
+            <div><dt>Địa chỉ giao hàng</dt><dd>@order.DeliveryAddress</dd></div>
+        }
+        @if (!string.IsNullOrWhiteSpace(order.Note))
+        {
+            <div><dt>Ghi chú</dt><dd>@order.Note</dd></div>
+        }
+    </dl>
+
+    @if (statusError)
+    {
+        <p class="cart-message" role="alert">Không thể cập nhật trạng thái. Vui lòng kiểm tra thông tin đơn và thử lại.</p>
+    }
+
+    <EditForm Model="Change" FormName="order-status" OnSubmit="UpdateAsync" class="admin-actions">
+        <input name="Change.Current" type="hidden" value="@order.Status" />
+        @foreach (var status in OrderService.NextStatuses(order.Status))
+        {
+            <button type="submit" name="Change.Next" value="@status" class="@(status == OrderStatus.Cancelled ? "secondary" : null)">
+                @(status == OrderStatus.Cancelled ? "Hủy đơn" : AdminOrderDisplay.Status(status))
+            </button>
+        }
+    </EditForm>
+
+    <h2>Món đã đặt</h2>
+    <div class="table-wrap" role="region" aria-label="Các món trong đơn" tabindex="0">
+        <table class="admin-table">
+            <thead><tr><th scope="col">Món</th><th scope="col">Số lượng</th><th scope="col">Đơn giá</th></tr></thead>
+            <tbody>
+                @foreach (var item in order.Items)
+                {
+                    <tr><td>@item.DrinkName</td><td>@item.Quantity</td><td>@FormatPrice(item.UnitPrice)</td></tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr><th scope="row" colspan="2">Tạm tính</th><td>@FormatPrice(order.Items.Sum(item => item.UnitPrice * item.Quantity))</td></tr>
+            </tfoot>
+        </table>
+    </div>
+}
+
+@code {
+    [Parameter] public Guid Id { get; set; }
+    [CascadingParameter] private HttpContext Http { get; set; } = default!;
+    [SupplyParameterFromForm(FormName = "order-status")]
+    private StatusChange Change { get; set; } = default!;
+
+    private static readonly CultureInfo Vietnamese = CultureInfo.GetCultureInfo("vi-VN");
+    private Order? order;
+    private bool statusError;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        Change ??= new();
+        order = await Orders.GetDetailsAsync(Id);
+        if (order is null)
+            Http.Response.StatusCode = StatusCodes.Status404NotFound;
+    }
+
+    private async Task UpdateAsync()
+    {
+        if (Change.Current is OrderStatus current && Change.Next is OrderStatus next &&
+            await Orders.ChangeStatusAsync(Id, current, next))
+        {
+            Navigation.NavigateTo($"/admin/don-hang/{Id}");
+            return;
+        }
+
+        statusError = true;
+        order = await Orders.GetDetailsAsync(Id);
+    }
+
+    private static string FormatPrice(decimal price) => price.ToString("C0", Vietnamese);
+
+    private sealed class StatusChange
+    {
+        public OrderStatus? Current { get; set; }
+        public OrderStatus? Next { get; set; }
+    }
+}

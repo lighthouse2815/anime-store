@@ -10,6 +10,47 @@ public class OrderService(
     StoreService storeService
 )
 {
+    public async Task<(List<Order> Orders, int Page, int PageCount)> GetAdminListAsync(OrderStatus? status, int page)
+    {
+        var query = database.Orders.AsNoTracking();
+        if (status.HasValue)
+            query = query.Where(order => order.Status == status);
+
+        const int pageSize = 25;
+        var pageCount = Math.Max(1, (int)Math.Ceiling(await query.CountAsync() / (double)pageSize));
+        page = Math.Clamp(page, 1, pageCount);
+
+        var orders = await query.OrderByDescending(order => order.CreatedAt)
+            .ThenBy(order => order.Id)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .ToListAsync();
+
+        return (orders, page, pageCount);
+    }
+
+    public Task<Order?> GetDetailsAsync(Guid id) =>
+        database.Orders.AsNoTracking().Include(order => order.Items)
+            .SingleOrDefaultAsync(order => order.Id == id);
+
+    public static IReadOnlyList<OrderStatus> NextStatuses(OrderStatus current) => current switch
+    {
+        OrderStatus.New => [OrderStatus.Preparing, OrderStatus.Cancelled],
+        OrderStatus.Preparing => [OrderStatus.Completed, OrderStatus.Cancelled],
+        _ => [],
+    };
+
+    public async Task<bool> ChangeStatusAsync(Guid id, OrderStatus current, OrderStatus next)
+    {
+        if (!NextStatuses(current).Contains(next))
+            return false;
+
+        var updated = await database.Orders.Where(order => order.Id == id && order.Status == current)
+            .ExecuteUpdateAsync(setters => setters.SetProperty(order => order.Status, next));
+
+        return updated == 1;
+    }
+
     public Task<List<CartLine>> GetCartLinesAsync(Guid[] drinkIds) =>
         database.Drinks.AsNoTracking()
             .Where(drink => drinkIds.Contains(drink.Id) && drink.Price > 0)
