@@ -1,7 +1,6 @@
 using Microsoft.AspNetCore.Components.Authorization;
 using Koi.Web.Components;
 using Koi.Web.Data;
-using Koi.Web.Endpoints;
 using Koi.Web.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
@@ -38,6 +37,6 @@ app.UseAntiforgery();
 app.MapStaticAssets();
 app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
 
-app.MapPost("/Account/Logout", AccountEndpoints.LogoutAsync).RequireAuthorization();
+app.MapPost("/Account/Logout", AccountService.LogoutAsync).RequireAuthorization();
 
 app.Run();
