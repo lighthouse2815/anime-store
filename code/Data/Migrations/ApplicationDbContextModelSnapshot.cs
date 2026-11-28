@@ -71,10 +71,6 @@ namespace Koi.Web.Data.Migrations
                         .HasPrecision(12)
                         .HasColumnType("numeric(12,0)");
 
-                    b.Property<int>("Revision")
-                        .IsConcurrencyToken()
-                        .HasColumnType("integer");
-
                     b.Property<int>("SortOrder")
                         .HasColumnType("integer");
 

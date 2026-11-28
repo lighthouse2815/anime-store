@@ -23,7 +23,6 @@ else if (Input is not null)
         {
             <p class="cart-message" role="alert">@error</p>
         }
-        <input name="Input.Revision" type="hidden" value="@Input.Revision" />
         <div class="field">
             <label for="edit-drink-name">Tên đồ uống</label>
             <InputText id="edit-drink-name" @bind-Value="Input.Name" maxlength="250" required />
@@ -79,13 +78,12 @@ else if (Input is not null)
                 Name = drink.Name,
                 CategoryId = drink.CategoryId,
                 Price = (long?)drink.Price,
-                Description = drink.Description,
-                Revision = drink.Revision,
+                Description = drink.Description
             };
         }
         else
         {
-            Input ??= new DrinkEditViewModel { Revision = 1 };
+            Input ??= new DrinkEditViewModel();
         }
 
         categories = await Drinks.GetCategoriesAsync();

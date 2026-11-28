@@ -15,7 +15,4 @@ public class DrinkEditViewModel
 
     [StringLength(4000)]
     public string? Description { get; set; }
-
-    [Range(1, int.MaxValue)]
-    public int Revision { get; set; }
 }

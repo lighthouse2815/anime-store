@@ -66,8 +66,6 @@ public class DrinkService(ApplicationDbContext database)
         if (id is Guid drinkId)
         {
             drink = await database.Drinks.FindAsync(drinkId) ?? throw new AppException(ErrorCode.DRINK_NOT_FOUND);
-            database.Entry(drink).Property(item => item.Revision).OriginalValue = input.Revision;
-            drink.Revision++;
         }
         else
         {
