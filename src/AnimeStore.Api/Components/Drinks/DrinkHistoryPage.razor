@@ -1,0 +1,16 @@
+@using Microsoft.AspNetCore.Antiforgery
+
+<DrinkDocument Title="Đơn đồ uống đã đặt | Drink Store">
+    <h1>Đơn đồ uống đã đặt</h1>
+    <p>Lịch sử trên trình duyệt này.</p>
+    <form action="/do-uong/lich-su" method="post" data-order-history data-customer-token="@CustomerToken" hidden>
+        <input type="hidden" name="@Tokens.FormFieldName" value="@Tokens.RequestToken" />
+    </form>
+    <div data-history-results aria-live="polite">Đang tải lịch sử…</div>
+    <noscript><p>Bật JavaScript để tải lịch sử đơn hàng.</p></noscript>
+</DrinkDocument>
+
+@code {
+    [Parameter, EditorRequired] public string CustomerToken { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public AntiforgeryTokenSet Tokens { get; set; } = default!;
+}

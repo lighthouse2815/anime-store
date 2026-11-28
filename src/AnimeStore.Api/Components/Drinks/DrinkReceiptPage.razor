@@ -1,0 +1,12 @@
+<DrinkDocument Title="Xác nhận đặt đồ uống | Drink Store">
+    <section class="shop-panel">
+        <h1>Đã gửi đơn đồ uống</h1>
+        <p>Mã đơn <strong>@OrderId</strong></p>
+        <p>Chi nhánh sẽ tiếp nhận và xử lý đơn của bạn.</p>
+        <p><a href="/do-uong/lich-su">Xem đơn đã đặt</a> · <a href="/do-uong">Về thực đơn</a></p>
+    </section>
+</DrinkDocument>
+
+@code {
+    [Parameter, EditorRequired] public Guid OrderId { get; set; }
+}

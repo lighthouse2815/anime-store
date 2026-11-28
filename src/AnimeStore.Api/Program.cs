@@ -34,7 +34,7 @@ builder.Services.AddScoped<AuthService>();
 builder.Services.AddScoped<AuthenticationStateProvider>(sp => sp.GetRequiredService<AuthService>());
 builder.Services.AddScoped<CartService>();
 
-builder.Services.AddControllers(options => options.Filters.Add(new AppExceptionFilter()));
+builder.Services.AddControllersWithViews(options => options.Filters.Add(new AppExceptionFilter()));
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddScoped<CategoryService>();
 builder.Services.AddScoped<ProductService>();

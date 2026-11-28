@@ -1,8 +1,11 @@
 using System.Security.Cryptography;
+using AnimeStore.Api.Components.Drinks;
 using AnimeStore.Api.Drinks.Contracts;
 using Koi.Web.Models;
 using Koi.Web.Services;
+using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
 namespace AnimeStore.Api.Drinks.Controllers;
@@ -11,10 +14,61 @@ namespace AnimeStore.Api.Drinks.Controllers;
 [Route("api/drinks")]
 [TypeFilter(typeof(DrinkExceptionFilter))]
 [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
-public class DrinkOrdersController(OrderService orders, IDataProtectionProvider protection) : ControllerBase
+public class DrinkOrdersController(
+    OrderService orders,
+    IDataProtectionProvider protection,
+    IAntiforgery antiforgery) : ControllerBase
 {
     private const string CustomerPurpose = "Koi.OrderCustomer";
     private const string ReceiptPurpose = "Koi.OrderReceipt";
+
+    [HttpGet("/")]
+    [HttpGet("/do-uong")]
+    public async Task<IResult> MenuPage(Guid? categoryId, Guid? drinkId, string? search, int page = 1) =>
+        new RazorComponentResult<DrinkMenuPage>(new
+        {
+            Model = await GetMenu(categoryId, drinkId, search, page),
+            CustomerToken = IssueCustomerToken().CustomerToken,
+            Tokens = antiforgery.GetAndStoreTokens(HttpContext),
+            CategoryId = categoryId,
+            DrinkId = drinkId,
+            Search = search,
+        });
+
+    [HttpPost("/do-uong/dat-mon")]
+    [ValidateAntiForgeryToken]
+    public Task<ActionResult<DrinkReceipt>> CheckoutForm([FromForm, Bind(Prefix = "Checkout")] CheckoutViewModel checkout) =>
+        Checkout(checkout);
+
+    [HttpGet("/do-uong/xac-nhan")]
+    public IResult ReceiptPage(string? receipt) =>
+        Guid.TryParse(ReadProtectedValue(ReceiptPurpose, receipt), out var orderId)
+            ? new RazorComponentResult<DrinkReceiptPage>(new { OrderId = orderId })
+            : Results.Redirect("/do-uong");
+
+    [HttpGet("/do-uong/lich-su")]
+    public IResult HistoryPage() =>
+        new RazorComponentResult<DrinkHistoryPage>(new
+        {
+            CustomerToken = IssueCustomerToken().CustomerToken,
+            Tokens = antiforgery.GetAndStoreTokens(HttpContext),
+        });
+
+    [HttpPost("/do-uong/lich-su")]
+    [ValidateAntiForgeryToken]
+    public async Task<IResult> HistoryList([FromForm] string? customerToken)
+    {
+        if (!Guid.TryParse(ReadProtectedValue(CustomerPurpose, customerToken), out var customerId))
+        {
+            return Results.Unauthorized();
+        }
+
+        var history = await orders.GetHistoryAsync(customerId);
+        return new RazorComponentResult<DrinkHistoryList>(new
+        {
+            Orders = history.Select(DrinkOrderDetails.FromOrder).ToList(),
+        });
+    }
 
     [HttpGet("menu")]
     public async Task<DrinkMenuResponse> GetMenu(

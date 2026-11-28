@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@Title</title>
+    <link rel="stylesheet" href="/drink-shop.css" />
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Đến nội dung chính</a>
+    <header class="shop-header">
+        <nav class="shop-container" aria-label="Điều hướng chính">
+            <a class="shop-name" href="/">Drink Store</a>
+            <a href="/do-uong">Thực đơn</a>
+            <a href="/do-uong#cart">Giỏ hàng <span data-cart-count></span></a>
+            <a href="/do-uong/lich-su">Đơn đã đặt</a>
+            <a href="/admin/don-do-uong">Quản trị</a>
+        </nav>
+    </header>
+    <main class="shop-container" id="main-content">
+        @ChildContent
+    </main>
+    <script src="/js/drink-cart.js" defer></script>
+</body>
+</html>
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = string.Empty;
+    [Parameter, EditorRequired] public RenderFragment ChildContent { get; set; } = default!;
+}

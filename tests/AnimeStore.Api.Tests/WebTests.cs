@@ -11,15 +11,15 @@ public class WebTests(ApiFactory factory) : IClassFixture<ApiFactory>
 
         var page = await client.GetAsync("/");
         Assert.Equal(HttpStatusCode.OK, page.StatusCode);
-        Assert.Contains("Mang thế giới anime", await page.Content.ReadAsStringAsync());
+        Assert.Contains("Thực đơn đồ uống", await page.Content.ReadAsStringAsync());
 
         var api = await client.GetAsync("/api/categories");
         Assert.Equal(HttpStatusCode.OK, api.StatusCode);
 
-        var bootstrap = await client.GetAsync("/lib/bootstrap/bootstrap.min.css");
-        Assert.Equal(HttpStatusCode.OK, bootstrap.StatusCode);
+        var cart = await client.GetAsync("/js/drink-cart.js");
+        Assert.Equal(HttpStatusCode.OK, cart.StatusCode);
 
-        var css = await client.GetAsync("/app.css");
+        var css = await client.GetAsync("/drink-shop.css");
         Assert.Equal(HttpStatusCode.OK, css.StatusCode);
         Assert.StartsWith("text/css", css.Content.Headers.ContentType?.ToString());
     }
