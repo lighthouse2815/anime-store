@@ -1,8 +1,8 @@
+using Microsoft.AspNetCore.Components.Authorization;
 using Koi.Web.Components;
 using Koi.Web.Data;
 using Koi.Web.Services;
 using Microsoft.AspNetCore.Antiforgery;
-using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -14,12 +14,7 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 builder.Services.AddDbContext<ApplicationDbContext>(options => options.UseNpgsql(connectionString));
 builder.Services.AddIdentity<IdentityUser<Guid>, IdentityRole<Guid>>()
     .AddEntityFrameworkStores<ApplicationDbContext>();
-builder.Services.ConfigureApplicationCookie(options =>
-{
-    options.Cookie.Name = "Koi.Admin";
-    options.LoginPath = "/admin/dang-nhap";
-    options.AccessDeniedPath = "/admin/tu-choi";
-});
+builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddAuthorization();
 builder.Services.AddScoped<OrderService>();
 builder.Services.AddScoped<DrinkService>();
@@ -43,14 +38,14 @@ app.UseAntiforgery();
 app.MapStaticAssets();
 app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
 
-app.MapPost("/admin/dang-xuat", async (HttpContext context, IAntiforgery antiforgery,
+app.MapPost("/Account/Logout", async (HttpContext context, IAntiforgery antiforgery,
     SignInManager<IdentityUser<Guid>> signIn) =>
 {
     if (!await antiforgery.IsRequestValidAsync(context))
         return Results.BadRequest();
 
     await signIn.SignOutAsync();
-    return Results.LocalRedirect("/admin/dang-nhap");
-}).RequireAuthorization(new AuthorizeAttribute { Roles = DatabaseInitializer.AdminRole });
+    return Results.LocalRedirect("/do-uong");
+}).RequireAuthorization();
 
 app.Run();

@@ -13,7 +13,20 @@
             <a class="brand" href="/">Cửa hàng đồ uống</a>
             <nav class="site-nav" aria-label="Điều hướng chính">
                 <a href="/do-uong">Thực đơn</a>
-                <a href="/admin">Quản trị</a>
+                <AuthorizeView>
+                    <Authorized>
+                        <form method="post" action="/Account/Logout">
+                            <AntiforgeryToken />
+                            <button type="submit" class="secondary">Đăng xuất</button>
+                        </form>
+                    </Authorized>
+                    <NotAuthorized>
+                        <a href="/Account/Login">Đăng nhập</a>
+                    </NotAuthorized>
+                </AuthorizeView>
+                <AuthorizeView Roles="Admin">
+                    <a href="/admin">Quản trị</a>
+                </AuthorizeView>
             </nav>
         </div>
     </header>

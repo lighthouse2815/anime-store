@@ -62,8 +62,15 @@
                                 <p class="price">@(drink.Price is > 0 ? drink.Price.Value.ToString("C0", Vietnamese) : "Chưa mở bán")</p>
                                 @if (drink.Price is > 0 and var price)
                                 {
-                                    <button type="button" class="secondary add-drink" aria-label="@($"Thêm {drink.Name} vào giỏ hàng")"
-                                            @onclick="() => cart?.AddAsync(new CartLine(drink.Id, drink.Name, price)) ?? Task.CompletedTask">Thêm vào giỏ</button>
+                                    <AuthorizeView>
+                                        <Authorized>
+                                            <button type="button" class="secondary add-drink" aria-label="@($"Thêm {drink.Name} vào giỏ hàng")"
+                                                    @onclick="() => cart?.AddAsync(new CartLine(drink.Id, drink.Name, price)) ?? Task.CompletedTask">Thêm vào giỏ</button>
+                                        </Authorized>
+                                        <NotAuthorized>
+                                            <a class="add-drink" href="/Account/Login">Đăng nhập để mua</a>
+                                        </NotAuthorized>
+                                    </AuthorizeView>
                                 }
                             </div>
                         </div>

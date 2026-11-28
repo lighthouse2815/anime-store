@@ -1,0 +1,64 @@
+@page "/Account/Register"
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<IdentityUser<Guid>> Users
+@inject IConfiguration Configuration
+@inject NavigationManager Navigation
+
+<PageTitle>Tạo tài khoản</PageTitle>
+
+<EditForm Model="Input" FormName="register" OnValidSubmit="RegisterAsync" class="admin-form admin-login notice">
+    <h1>Tạo tài khoản mua hàng</h1>
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+    @if (error is not null)
+    {
+        <p class="cart-message" role="alert">@error</p>
+    }
+    <div class="field">
+        <label for="register-email">Email</label>
+        <InputText id="register-email" type="email" @bind-Value="Input.Email" autocomplete="username" required />
+    </div>
+    <div class="field">
+        <label for="register-password">Mật khẩu</label>
+        <input id="register-password" name="Input.Password" type="password" autocomplete="new-password" required />
+        <span class="field-help">Dùng ít nhất 6 ký tự, gồm chữ hoa, chữ thường, chữ số và ký tự đặc biệt.</span>
+    </div>
+    <button type="submit">Tạo tài khoản</button>
+    <a href="/Account/Login">Quay lại đăng nhập</a>
+</EditForm>
+
+@code {
+    [SupplyParameterFromForm(FormName = "register")]
+    private RegisterInput Input { get; set; } = default!;
+
+    private string? error;
+
+    protected override void OnInitialized() => Input ??= new();
+
+    private async Task RegisterAsync()
+    {
+        var email = Input.Email.Trim();
+        if (!string.Equals(email, Configuration["Admin:Email"]?.Trim(), StringComparison.OrdinalIgnoreCase))
+        {
+            var account = new IdentityUser<Guid> { UserName = email, Email = email };
+            var result = await Users.CreateAsync(account, Input.Password);
+            if (result.Succeeded)
+            {
+                Navigation.NavigateTo("/Account/Login");
+                return;
+            }
+        }
+
+        error = "Không thể tạo tài khoản. Kiểm tra email và yêu cầu mật khẩu rồi thử lại.";
+    }
+
+    private sealed class RegisterInput
+    {
+        [Required, EmailAddress, StringLength(256)]
+        public string Email { get; set; } = "";
+
+        [Required, StringLength(1024)]
+        public string Password { get; set; } = "";
+    }
+}

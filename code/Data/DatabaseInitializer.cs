@@ -34,7 +34,7 @@ public static class DatabaseInitializer
                     user = new IdentityUser<Guid> { UserName = email, Email = email, EmailConfirmed = true };
                     EnsureSuccess(await users.CreateAsync(user, password));
                 }
-                if (!await users.IsInRoleAsync(user, AdminRole))
+                if (user.EmailConfirmed && !await users.IsInRoleAsync(user, AdminRole))
                     EnsureSuccess(await users.AddToRoleAsync(user, AdminRole));
             }
             finally
