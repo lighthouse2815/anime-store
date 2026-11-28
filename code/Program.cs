@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Components.Authorization;
 using Koi.Web.Components;
 using Koi.Web.Data;
+using Koi.Web.Endpoints;
 using Koi.Web.Services;
-using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -38,14 +38,6 @@ app.UseAntiforgery();
 app.MapStaticAssets();
 app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
 
-app.MapPost("/Account/Logout", async (HttpContext context, IAntiforgery antiforgery,
-    SignInManager<IdentityUser<Guid>> signIn) =>
-{
-    if (!await antiforgery.IsRequestValidAsync(context))
-        return Results.BadRequest();
-
-    await signIn.SignOutAsync();
-    return Results.LocalRedirect("/do-uong");
-}).RequireAuthorization();
+app.MapPost("/Account/Logout", AccountEndpoints.LogoutAsync).RequireAuthorization();
 
 app.Run();
