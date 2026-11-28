@@ -1,6 +1,26 @@
 @page "/"
-@page "/do-uong"
+@inject DrinkService DrinkService
 
 <PageTitle>Cửa hàng đồ uống</PageTitle>
 
-<h1 class="home-title">Cửa hàng đồ uống</h1>
+<div class="drinks">
+    @foreach (var drink in drinks)
+    {
+        <DrinkCard Drink="@drink" @key="drink.Id" />
+    }
+</div>
+
+@code {
+    private List<Drink> drinks = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        var result = await DrinkService.GetPageAsync(
+            categoryId: null,
+            page: 1,
+            search: null
+        );
+
+        drinks = result.Drinks;
+    }
+}
