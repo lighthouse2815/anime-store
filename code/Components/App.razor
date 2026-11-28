@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <base href="/" />
+    <link rel="stylesheet" href="@Assets["app.css"]" />
+    <HeadOutlet />
+</head>
+<body>
+    <header class="site-header">
+        <div class="shell">
+            <a class="brand" href="/">Cửa hàng đồ uống</a>
+            <a class="menu-link" href="/do-uong">Thực đơn</a>
+        </div>
+    </header>
+    <main class="shell" id="noi-dung">
+        <Router AppAssembly="typeof(Program).Assembly">
+            <Found Context="route">
+                <RouteView RouteData="route" />
+                <FocusOnNavigate RouteData="route" Selector="h1" />
+            </Found>
+        </Router>
+    </main>
+    <script src="@Assets["_framework/blazor.web.js"]"></script>
+</body>
+</html>

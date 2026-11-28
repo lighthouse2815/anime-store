@@ -1,5 +1,20 @@
 # AnimeStore
 
+## Giao diện Blazor trong `code/`
+
+Trang `/` và `/do-uong` hiển thị thực đơn từ PostgreSQL, hỗ trợ tìm theo tên, lọc danh mục và phân trang.
+
+```bash
+docker compose up -d
+docker compose exec -T postgres createdb -U postgres koi_web
+export ConnectionStrings__DefaultConnection='Host=localhost;Port=5432;Database=koi_web;Username=postgres;Password=<mật khẩu PostgreSQL>'
+dotnet run --project code -- --environment Development --urls http://localhost:5092
+```
+
+Tạo cơ sở dữ liệu `koi_web` một lần và điền mật khẩu PostgreSQL đang dùng. Ứng dụng áp dụng migration trong môi trường `Development`. Mở <http://localhost:5092> để xem thực đơn.
+
+## Phiên bản AnimeStore trước đây
+
 Drink Store dùng Razor và luồng đặt đồ uống từ dự án Koi, chạy trên ASP.NET Core, EF Core và PostgreSQL. Ứng dụng giữ API và lịch sử đơn anime trước đây.
 
 ## Công nghệ

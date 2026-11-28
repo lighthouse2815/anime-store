@@ -1,0 +1,26 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace Koi.Web.Models;
+
+public class Category
+{
+    public Guid Id { get; set; }
+
+    [Required, StringLength(200)]
+    public string Name { get; set; } = "";
+
+    [StringLength(500)]
+    public string Icon { get; set; } = "";
+
+    [Required, StringLength(500)]
+    public string Image { get; set; } = "";
+
+    public bool ShowOnHome { get; set; }
+
+    public int SortOrder { get; set; }
+    
+    [ConcurrencyCheck]
+    public int Revision { get; set; } = 1;
+
+    public List<Drink> Drinks { get; set; } = [];
+}

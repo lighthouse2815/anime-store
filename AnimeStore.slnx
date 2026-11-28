@@ -1,8 +1,3 @@
 <Solution>
-  <Folder Name="/src/">
-    <Project Path="src/AnimeStore.Api/AnimeStore.Api.csproj" />
-  </Folder>
-  <Folder Name="/tests/">
-    <Project Path="tests/AnimeStore.Api.Tests/AnimeStore.Api.Tests.csproj" />
-  </Folder>
+  <Project Path="code/Koi.Web.csproj" />
 </Solution>

@@ -1,0 +1,16 @@
+using System.ComponentModel.DataAnnotations;
+
+namespace Koi.Web.Models;
+
+public class StoreCity
+{
+    public Guid Id { get; set; }
+
+    [Required, StringLength(150)]
+    public string Name { get; set; } = "";
+    
+    public int SortOrder { get; set; }
+
+    [ConcurrencyCheck]
+    public int Revision { get; set; } = 1;
+}
