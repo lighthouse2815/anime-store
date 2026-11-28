@@ -71,12 +71,9 @@ namespace Koi.Web.Data.Migrations
                         .HasPrecision(12)
                         .HasColumnType("numeric(12,0)");
 
-                    b.Property<int>("SortOrder")
-                        .HasColumnType("integer");
-
                     b.HasKey("Id");
 
-                    b.HasIndex("CategoryId", "SortOrder");
+                    b.HasIndex("CategoryId");
 
                     b.ToTable("Drinks");
                 });
