@@ -92,7 +92,7 @@ public class OrderService(ApplicationDbContext database)
         if (drinks.Count != drinkIds.Length)
             throw new AppException( ErrorCode.ORDER_DRINK_UNAVAILABLE);
 
-        if (checkout.Items.Any(item => drinks.TryGetValue(item.DrinkId, out var drink) && item.Price != drink.Price))
+        if (checkout.Items.Any(item => item.Price != drinks[item.DrinkId].Price))
             throw new AppException( ErrorCode.ORDER_PRICE_CHANGED);
 
         var order = new Order
@@ -104,12 +104,16 @@ public class OrderService(ApplicationDbContext database)
             Fulfillment = checkout.Fulfillment,
             DeliveryAddress = checkout.Fulfillment == FulfillmentMethod.Delivery ? checkout.DeliveryAddress!.Trim() : "",
             Note = checkout.Note?.Trim() ?? "",
-            Items = checkout.Items.Select(item => new OrderItem
+            Items = checkout.Items.Select(item =>
             {
-                DrinkId = item.DrinkId,
-                DrinkName = drinks[item.DrinkId].Name,
-                UnitPrice = drinks[item.DrinkId].Price,
-                Quantity = item.Quantity
+                var drink = drinks[item.DrinkId];
+                return new OrderItem
+                {
+                    DrinkId = item.DrinkId,
+                    DrinkName = drink.Name,
+                    UnitPrice = drink.Price,
+                    Quantity = item.Quantity
+                };
             }).ToList()
         };
 
