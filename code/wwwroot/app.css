@@ -27,7 +27,8 @@ body { margin: 0; }
 }
 .site-header a { color: inherit; }
 .brand { font-weight: 750; text-decoration: none; }
-.menu-link { text-underline-offset: .25em; }
+.site-nav, .admin-toolbar, .admin-toolbar nav { display: flex; align-items: center; flex-wrap: wrap; gap: .75rem 1rem; }
+.site-nav a, .admin-toolbar a { text-underline-offset: .25em; }
 
 main { padding-block: clamp(2rem, 5vw, 4rem); }
 .menu-heading {
@@ -101,6 +102,15 @@ button:disabled { opacity: .52; cursor: default; }
 .cart-message, .confirmation { padding: .75rem; border-radius: .5rem; overflow-wrap: anywhere; }
 .cart-message { color: #812c23; background: #fff1ec; }
 .confirmation { color: #22543d; background: #e9f6e9; }
+
+.admin-toolbar { justify-content: space-between; margin-bottom: 1.5rem; }
+.admin-toolbar a { color: var(--green); }
+.admin-toolbar a.active { font-weight: 750; }
+.admin-form { display: grid; gap: .75rem; max-width: 30rem; margin-block: 1.5rem; }
+.admin-form .validation-errors { color: #882319; margin-block: 0; padding-left: 1.25rem; }
+.admin-form > button { justify-self: start; }
+.admin-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); gap: .75rem; }
+.admin-summary dd { margin: 0; font-size: 1.75rem; font-weight: 750; }
 
 @media (max-width: 58rem) {
     .menu-layout { grid-template-columns: 1fr; }

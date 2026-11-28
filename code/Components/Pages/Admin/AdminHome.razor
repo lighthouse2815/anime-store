@@ -1,0 +1,25 @@
+@page "/admin"
+@attribute [Authorize(Roles = DatabaseInitializer.AdminRole)]
+@layout AdminLayout
+@inject ApplicationDbContext Database
+
+<PageTitle>Tổng quan quản trị</PageTitle>
+<h1>Tổng quan quản trị</h1>
+
+<dl class="admin-summary">
+    <div class="notice"><dt>Đơn mới</dt><dd>@counts.GetValueOrDefault(OrderStatus.New)</dd></div>
+    <div class="notice"><dt>Đang chuẩn bị</dt><dd>@counts.GetValueOrDefault(OrderStatus.Preparing)</dd></div>
+    <div class="notice"><dt>Hoàn tất</dt><dd>@counts.GetValueOrDefault(OrderStatus.Completed)</dd></div>
+    <div class="notice"><dt>Đã hủy</dt><dd>@counts.GetValueOrDefault(OrderStatus.Cancelled)</dd></div>
+</dl>
+
+@code {
+    private Dictionary<OrderStatus, int> counts = [];
+
+    protected override async Task OnInitializedAsync()
+    {
+        counts = await Database.Orders.GroupBy(order => order.Status)
+            .Select(group => new { Status = group.Key, Count = group.Count() })
+            .ToDictionaryAsync(group => group.Status, group => group.Count);
+    }
+}

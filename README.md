@@ -13,6 +13,10 @@ dotnet run --project code -- --environment Development --urls http://localhost:5
 
 Tạo cơ sở dữ liệu `koi_web` một lần và điền mật khẩu PostgreSQL đang dùng. Ứng dụng áp dụng migration trong môi trường `Development`. Mở <http://localhost:5092> để xem thực đơn.
 
+### Quản trị cửa hàng
+
+Đặt `Admin__Email` và `Admin__Password` trong môi trường trước khi chạy ứng dụng ở chế độ `Development` để tạo tài khoản quản trị lần đầu. Dùng email và mật khẩu đó để đăng nhập tại <http://localhost:5092/admin>.
+
 ## Phiên bản AnimeStore trước đây
 
 Drink Store dùng Razor và luồng đặt đồ uống từ dự án Koi, chạy trên ASP.NET Core, EF Core và PostgreSQL. Ứng dụng giữ API và lịch sử đơn anime trước đây.

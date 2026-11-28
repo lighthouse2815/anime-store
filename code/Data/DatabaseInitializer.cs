@@ -5,6 +5,8 @@ namespace Koi.Web.Data;
 
 public static class DatabaseInitializer
 {
+    internal const string AdminRole = "Admin";
+
     public static async Task InitializeAsync(IServiceProvider services, IConfiguration configuration)
     {
         using var scope = services.CreateScope();
@@ -24,16 +26,16 @@ public static class DatabaseInitializer
                     return;
                 var roles = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole<Guid>>>();
                 var users = scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser<Guid>>>();
-                if (!await roles.RoleExistsAsync("Admin"))
-                    EnsureSuccess(await roles.CreateAsync(new IdentityRole<Guid>("Admin")));
+                if (!await roles.RoleExistsAsync(AdminRole))
+                    EnsureSuccess(await roles.CreateAsync(new IdentityRole<Guid>(AdminRole)));
                 var user = await users.FindByEmailAsync(email);
                 if (user == null)
                 {
                     user = new IdentityUser<Guid> { UserName = email, Email = email, EmailConfirmed = true };
                     EnsureSuccess(await users.CreateAsync(user, password));
                 }
-                if (!await users.IsInRoleAsync(user, "Admin"))
-                    EnsureSuccess(await users.AddToRoleAsync(user, "Admin"));
+                if (!await users.IsInRoleAsync(user, AdminRole))
+                    EnsureSuccess(await users.AddToRoleAsync(user, AdminRole));
             }
             finally
             {
