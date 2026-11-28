@@ -9,7 +9,7 @@
 
 <div class="menu-heading">
     <h1>Thực đơn đồ uống</h1>
-    <a href="@CartUrl" aria-live="polite">Giỏ hàng (@cartQuantity)</a>
+    <a class="cart-link" href="@CartUrl" aria-live="polite">Giỏ hàng (@cartQuantity)</a>
 </div>
 
 <div class="menu-layout">
@@ -58,12 +58,14 @@
                             {
                                 <p class="description">@drink.Description</p>
                             }
-                            <p class="price">@(drink.Price is > 0 ? drink.Price.Value.ToString("C0", Vietnamese) : "Chưa mở bán")</p>
-                            @if (drink.Price is > 0 and var price)
-                            {
-                                <button type="button" class="secondary add-drink" aria-label="@($"Thêm {drink.Name} vào giỏ hàng")"
-                                        @onclick="() => cart?.AddAsync(new CartLine(drink.Id, drink.Name, price)) ?? Task.CompletedTask">Thêm vào giỏ</button>
-                            }
+                            <div class="drink-actions">
+                                <p class="price">@(drink.Price is > 0 ? drink.Price.Value.ToString("C0", Vietnamese) : "Chưa mở bán")</p>
+                                @if (drink.Price is > 0 and var price)
+                                {
+                                    <button type="button" class="secondary add-drink" aria-label="@($"Thêm {drink.Name} vào giỏ hàng")"
+                                            @onclick="() => cart?.AddAsync(new CartLine(drink.Id, drink.Name, price)) ?? Task.CompletedTask">Thêm vào giỏ</button>
+                                }
+                            </div>
                         </div>
                     </article>
                 }
