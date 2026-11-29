@@ -1,0 +1,71 @@
+@using Koi.Web.Data
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.AspNetCore.Http.HttpResults
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<IdentityUser<Guid>> SignIn
+@inject UserManager<IdentityUser<Guid>> Users
+@inject NavigationManager Navigation
+
+<PageTitle>@Heading</PageTitle>
+
+<EditForm Model="Credentials" FormName="account-login" OnValidSubmit="LoginAsync" class="admin-form admin-login notice">
+    <h1>@Heading</h1>
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+    @if (error)
+    {
+        <p class="cart-message" role="alert">Không thể đăng nhập. Kiểm tra thông tin và thử lại.</p>
+    }
+    <div class="field">
+        <label for="login-email">Email</label>
+        <InputText id="login-email" type="email" @bind-Value="Credentials.Email" autocomplete="username" required />
+    </div>
+    <div class="field">
+        <label for="login-password">Mật khẩu</label>
+        <input id="login-password" name="Credentials.Password" type="password" autocomplete="current-password" required />
+    </div>
+    <button type="submit">Đăng nhập</button>
+</EditForm>
+
+@code {
+    [SupplyParameterFromForm(FormName = "account-login")]
+    private LoginInput Credentials { get; set; } = default!;
+
+    [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; }
+
+    [Parameter]
+    public bool AdminLogin { get; set; }
+
+    private string Heading => AdminLogin ? "Đăng nhập quản trị" : "Đăng nhập khách hàng";
+    private bool error;
+
+    protected override void OnInitialized() => Credentials ??= new();
+
+    private async Task LoginAsync()
+    {
+        var user = await Users.FindByEmailAsync(Credentials.Email.Trim());
+        if (user is not null && await Users.IsInRoleAsync(user, DatabaseInitializer.AdminRole) == AdminLogin)
+        {
+            var result = await SignIn.PasswordSignInAsync(user, Credentials.Password,
+                isPersistent: false, lockoutOnFailure: true);
+            if (result.Succeeded)
+            {
+                var defaultUrl = AdminLogin ? "/admin" : "/";
+                Navigation.NavigateTo(RedirectHttpResult.IsLocalUrl(ReturnUrl) ? ReturnUrl! : defaultUrl);
+                return;
+            }
+        }
+
+        error = true;
+    }
+
+    private sealed class LoginInput
+    {
+        [Required, EmailAddress, StringLength(256)]
+        public string Email { get; set; } = "";
+
+        [Required, StringLength(1024)]
+        public string Password { get; set; } = "";
+    }
+}
