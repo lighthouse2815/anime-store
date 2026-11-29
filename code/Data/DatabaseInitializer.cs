@@ -7,7 +7,7 @@ public static class DatabaseInitializer
 {
     internal const string AdminRole = "Admin";
 
-    public static async Task InitializeAsync(IServiceProvider services, IConfiguration configuration)
+    public static async Task InitializeAsync(IServiceProvider services)
     {
         using var scope = services.CreateScope();
         var database = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
@@ -20,13 +20,8 @@ public static class DatabaseInitializer
             try
             {
                 await database.Database.MigrateAsync();
-                var email = configuration["Admin:Email"];
-                var password = configuration["Admin:Password"];
-                if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
-                {
-                    email = "admin@gmail.com";
-                    password = "KoiAdmin123!";
-                }
+                const string email = "admin@gmail.com";
+                const string password = "KoiAdmin123!";
                 var roles = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole<Guid>>>();
                 var users = scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser<Guid>>>();
                 if (!await roles.RoleExistsAsync(AdminRole))
@@ -38,7 +33,7 @@ public static class DatabaseInitializer
                     var result = await users.CreateAsync(user, password);
                     if (!result.Succeeded)
                         throw new InvalidOperationException(
-                            "Không thể tạo tài khoản quản trị. Kiểm tra cấu hình Admin:Email và Admin:Password. "
+                            "Không thể tạo tài khoản quản trị mặc định. "
                             + string.Join(" ", result.Errors.Select(error => error.Description)));
                 }
                 if (user.EmailConfirmed && !await users.IsInRoleAsync(user, AdminRole))

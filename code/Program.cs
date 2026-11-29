@@ -41,7 +41,7 @@ var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
 {
-    await DatabaseInitializer.InitializeAsync(app.Services, app.Configuration);
+    await DatabaseInitializer.InitializeAsync(app.Services);
 }
 else
 {
