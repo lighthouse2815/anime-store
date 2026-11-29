@@ -23,7 +23,10 @@ public static class DatabaseInitializer
                 var email = configuration["Admin:Email"];
                 var password = configuration["Admin:Password"];
                 if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(password))
-                    return;
+                {
+                    email = "admin@gmail.com";
+                    password = "KoiAdmin123!";
+                }
                 var roles = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole<Guid>>>();
                 var users = scope.ServiceProvider.GetRequiredService<UserManager<IdentityUser<Guid>>>();
                 if (!await roles.RoleExistsAsync(AdminRole))
@@ -32,7 +35,11 @@ public static class DatabaseInitializer
                 if (user == null)
                 {
                     user = new IdentityUser<Guid> { UserName = email, Email = email, EmailConfirmed = true };
-                    EnsureSuccess(await users.CreateAsync(user, password));
+                    var result = await users.CreateAsync(user, password);
+                    if (!result.Succeeded)
+                        throw new InvalidOperationException(
+                            "Không thể tạo tài khoản quản trị. Kiểm tra cấu hình Admin:Email và Admin:Password. "
+                            + string.Join(" ", result.Errors.Select(error => error.Description)));
                 }
                 if (user.EmailConfirmed && !await users.IsInRoleAsync(user, AdminRole))
                     EnsureSuccess(await users.AddToRoleAsync(user, AdminRole));

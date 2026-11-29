@@ -25,7 +25,7 @@ Migration hiện tại khởi tạo cơ sở dữ liệu trống. Nếu đã dù
 
 ### Quản trị cửa hàng
 
-Đặt `Admin__Email` và `Admin__Password` trong môi trường trước khi chạy ứng dụng ở chế độ `Development` để tạo tài khoản quản trị lần đầu. Dùng email và mật khẩu đó để đăng nhập tại <http://localhost:5093/admin>.
+Ở chế độ `Development`, ứng dụng tạo tài khoản mặc định `admin@gmail.com` với mật khẩu `KoiAdmin123!` nếu chưa cấu hình đủ `Admin__Email` và `Admin__Password`. Đăng nhập tại <http://localhost:5093/admin/dang-nhap>. Cấu hình chỉ đặt mật khẩu khi tạo tài khoản lần đầu.
 
 Trang **Đơn hàng** cho phép lọc theo trạng thái, xem món và thông tin nhận hàng, rồi cập nhật đơn sang đang chuẩn bị, hoàn tất hoặc đã hủy.
 
