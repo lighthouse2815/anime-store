@@ -6,7 +6,6 @@
 
 <div class="menu-heading">
     <h1>Thực đơn đồ uống</h1>
-    <button type="button" class="secondary cart-link" @onclick="ShowCartAsync">Giỏ hàng (@cartQuantity)</button>
 </div>
 
 @if (menu is not null)
@@ -24,7 +23,7 @@
                 <div class="drinks">
                     @foreach (var drink in menu.Drinks)
                     {
-                        <DrinkCard Drink="@drink" AddToCart="AddToCartAsync" @key="drink.Id" />
+                        <DrinkCard Drink="@drink" AddToCart="AddToCart" @key="drink.Id" />
                     }
                 </div>
             }
@@ -47,7 +46,7 @@
             }
         </section>
 
-        <OrderCart @ref="cart" QuantityChanged="quantity => cartQuantity = quantity" />
+        <OrderCart @ref="cart" />
     </div>
 }
 
@@ -60,11 +59,8 @@
 
     private DrinkPageViewModel? menu;
     private OrderCart? cart;
-    private int cartQuantity;
 
-    private Task AddToCartAsync(CartLine drink) => cart?.AddAsync(drink) ?? Task.CompletedTask;
-
-    private Task ShowCartAsync() => cart?.FocusAsync().AsTask() ?? Task.CompletedTask;
+    private void AddToCart(CartLine drink) => cart?.Add(drink);
 
     private static string PageHref(int page, Guid? categoryId) =>
         categoryId is Guid id ? $"/?category={id}&page={page}" : $"/?page={page}";

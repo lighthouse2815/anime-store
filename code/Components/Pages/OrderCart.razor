@@ -3,7 +3,7 @@
 @inject IServiceScopeFactory Scopes
 @inject ILogger<OrderCart> Logger
 
-<aside @ref="cartPanel" id="gio-hang" class="cart" aria-labelledby="cart-title" tabindex="-1">
+<aside id="gio-hang" class="cart" aria-labelledby="cart-title">
     <h2 id="cart-title">Giỏ hàng</h2>
 
     @if (receipt is Guid orderId)
@@ -30,14 +30,14 @@
                     <div class="quantity">
                         <button type="button" class="secondary" disabled="@(isSubmitting || item.Quantity == 1)"
                                 aria-label="@($"Giảm số lượng {item.Drink.Name}")"
-                                @onclick="() => AdjustQuantityAsync(item.Drink.DrinkId, -1)">−</button>
+                                @onclick="() => AdjustQuantity(item.Drink.DrinkId, -1)">−</button>
                         <span aria-label="@($"Số lượng {item.Drink.Name}")">@item.Quantity</span>
                         <button type="button" class="secondary" disabled="@(isSubmitting || item.Quantity == CartItem.MaxQuantity)"
                                 aria-label="@($"Tăng số lượng {item.Drink.Name}")"
-                                @onclick="() => AdjustQuantityAsync(item.Drink.DrinkId, 1)">+</button>
+                                @onclick="() => AdjustQuantity(item.Drink.DrinkId, 1)">+</button>
                         <button type="button" class="secondary" disabled="@isSubmitting"
                                 aria-label="@($"Xóa {item.Drink.Name}")"
-                                @onclick="() => RemoveAsync(item.Drink.DrinkId)">Xóa</button>
+                                @onclick="() => Remove(item.Drink.DrinkId)">Xóa</button>
                     </div>
                 </li>
             }
@@ -83,8 +83,6 @@
 </aside>
 
 @code {
-    [Parameter] public EventCallback<int> QuantityChanged { get; set; }
-
     private static readonly CultureInfo Vietnamese = CultureInfo.GetCultureInfo("vi-VN");
     [CascadingParameter] private Task<AuthenticationState> AuthenticationState { get; set; } = default!;
     private readonly List<CartEntry> items = [];
@@ -93,11 +91,7 @@
     private Guid? receipt;
     private string? message;
 
-    private ElementReference cartPanel;
-
-    public ValueTask FocusAsync() => cartPanel.FocusAsync();
-
-    public async Task AddAsync(CartLine drink)
+    public void Add(CartLine drink)
     {
         if (isSubmitting)
         {
@@ -121,16 +115,14 @@
         }
 
         StateHasChanged();
-        await NotifyQuantityAsync();
     }
 
-    private async Task AdjustQuantityAsync(Guid drinkId, int delta)
+    private void AdjustQuantity(Guid drinkId, int delta)
     {
         var index = items.FindIndex(entry => entry.Drink.DrinkId == drinkId);
         if (!isSubmitting && index >= 0)
         {
             ChangeQuantity(index, delta);
-            await NotifyQuantityAsync();
         }
     }
 
@@ -149,12 +141,11 @@
         }
     }
 
-    private async Task RemoveAsync(Guid drinkId)
+    private void Remove(Guid drinkId)
     {
         if (!isSubmitting && items.RemoveAll(item => item.Drink.DrinkId == drinkId) > 0)
         {
             message = null;
-            await NotifyQuantityAsync();
         }
     }
 
@@ -210,11 +201,7 @@
         {
             isSubmitting = false;
         }
-
-        await NotifyQuantityAsync();
     }
-
-    private Task NotifyQuantityAsync() => QuantityChanged.InvokeAsync(items.Sum(item => item.Quantity));
 
     private async Task RefreshPricesAsync()
     {
