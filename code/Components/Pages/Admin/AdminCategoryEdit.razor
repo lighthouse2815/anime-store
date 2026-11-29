@@ -13,7 +13,7 @@
 {
     <p class="notice">Không tìm thấy danh mục.</p>
 }
-else
+else if (Input is not null)
 {
     <EditForm Model="Input" FormName="edit-category" OnValidSubmit="SaveAsync" class="admin-form notice">
         <DataAnnotationsValidator />
