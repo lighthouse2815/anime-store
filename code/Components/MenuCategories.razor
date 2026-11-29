@@ -1,0 +1,21 @@
+<nav class="menu-categories" aria-labelledby="menu-categories-title">
+    <h2 id="menu-categories-title">Danh mục</h2>
+    <ul>
+        <li><a href="/" aria-current="@(SelectedCategoryId is null ? "true" : null)">Tất cả đồ uống</a></li>
+        @foreach (var category in Categories)
+        {
+            <li @key="category.Id">
+                <a href="@($"/?category={category.Id}")"
+                   aria-current="@(SelectedCategoryId == category.Id ? "true" : null)">@category.Name</a>
+            </li>
+        }
+    </ul>
+</nav>
+
+@code {
+    [Parameter, EditorRequired]
+    public IReadOnlyList<Category> Categories { get; set; } = [];
+
+    [Parameter]
+    public Guid? SelectedCategoryId { get; set; }
+}

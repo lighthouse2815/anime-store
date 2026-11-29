@@ -6,19 +6,7 @@
 @if (menu is not null)
 {
     <div class="menu-layout">
-        <nav class="menu-categories" aria-labelledby="menu-categories-title">
-            <h2 id="menu-categories-title">Danh mục</h2>
-            <ul>
-                <li><a href="/" aria-current="@(menu.CategoryId is null ? "true" : null)">Tất cả đồ uống</a></li>
-                @foreach (var category in menu.Categories)
-                {
-                    <li @key="category.Id">
-                        <a href="@($"/?category={category.Id}")"
-                           aria-current="@(menu.CategoryId == category.Id ? "true" : null)">@category.Name</a>
-                    </li>
-                }
-            </ul>
-        </nav>
+        <MenuCategories Categories="@menu.Categories" SelectedCategoryId="@menu.CategoryId" />
 
         <section aria-label="Đồ uống">
             @if (menu.Drinks.Count == 0)
