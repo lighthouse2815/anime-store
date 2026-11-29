@@ -3,40 +3,74 @@
 
 <PageTitle>Cửa hàng đồ uống</PageTitle>
 
-<div class="drinks">
-    @foreach (var drink in menu?.Drinks ?? [])
-    {
-        <DrinkCard Drink="@drink" @key="drink.Id" />
-    }
-</div>
-
-@if (menu is not null && (menu.Page > 1 || menu.HasMoreDrinks))
+@if (menu is not null)
 {
-    <nav class="pagination" aria-label="Phân trang thực đơn">
-        @if (menu.Page > 1)
-        {
-            <a href="@($"?page={menu.Page - 1}")">Trang trước</a>
-        }
+    <div class="menu-layout">
+        <nav class="menu-categories" aria-labelledby="menu-categories-title">
+            <h2 id="menu-categories-title">Danh mục</h2>
+            <ul>
+                <li><a href="/" aria-current="@(menu.CategoryId is null ? "true" : null)">Tất cả đồ uống</a></li>
+                @foreach (var category in menu.Categories)
+                {
+                    <li @key="category.Id">
+                        <a href="@($"/?category={category.Id}")"
+                           aria-current="@(menu.CategoryId == category.Id ? "true" : null)">@category.Name</a>
+                    </li>
+                }
+            </ul>
+        </nav>
 
-        <span aria-current="page">Trang @menu.Page</span>
+        <section aria-label="Đồ uống">
+            @if (menu.Drinks.Count == 0)
+            {
+                <p class="notice">Không tìm thấy đồ uống.</p>
+            }
+            else
+            {
+                <div class="drinks">
+                    @foreach (var drink in menu.Drinks)
+                    {
+                        <DrinkCard Drink="@drink" @key="drink.Id" />
+                    }
+                </div>
+            }
 
-        @if (menu.HasMoreDrinks)
-        {
-            <a href="@($"?page={menu.Page + 1}")">Trang sau</a>
-        }
-    </nav>
+            @if (menu.Page > 1 || menu.HasMoreDrinks)
+            {
+                <nav class="pagination" aria-label="Phân trang thực đơn">
+                    @if (menu.Page > 1)
+                    {
+                        <a href="@PageHref(menu.Page - 1, menu.CategoryId)">Trang trước</a>
+                    }
+
+                    <span aria-current="page">Trang @menu.Page</span>
+
+                    @if (menu.HasMoreDrinks)
+                    {
+                        <a href="@PageHref(menu.Page + 1, menu.CategoryId)">Trang sau</a>
+                    }
+                </nav>
+            }
+        </section>
+    </div>
 }
 
 @code {
     [SupplyParameterFromQuery(Name = "page")]
     public int? PageNumber { get; set; }
 
+    [SupplyParameterFromQuery(Name = "category")]
+    public Guid? CategoryId { get; set; }
+
     private DrinkPageViewModel? menu;
+
+    private static string PageHref(int page, Guid? categoryId) =>
+        categoryId is Guid id ? $"/?category={id}&page={page}" : $"/?page={page}";
 
     protected override async Task OnParametersSetAsync()
     {
         menu = await DrinkService.GetPageAsync(
-            categoryId: null,
+            categoryId: CategoryId,
             page: PageNumber ?? 1,
             search: null
         );

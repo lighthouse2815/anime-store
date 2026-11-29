@@ -109,6 +109,44 @@ button:disabled { opacity: .52; cursor: default; }
 
 .result-count { margin-block: .9rem .65rem; color: var(--muted); font-size: .875rem; }
 .notice { padding: 1rem; background: var(--surface); border: 1px solid var(--border); border-radius: .75rem; }
+.menu-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 1.25rem;
+}
+.menu-categories {
+    padding: .9rem;
+    border: 1px solid var(--border);
+    border-radius: .75rem;
+    background: var(--surface);
+}
+.menu-categories h2 { margin: 0 0 .6rem; font-size: 1rem; }
+.menu-categories ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+.menu-categories a {
+    display: block;
+    padding: .55rem .65rem;
+    border-radius: .5rem;
+    text-decoration: none;
+}
+.menu-categories a:hover { background: var(--accent-surface); }
+.menu-categories a[aria-current="true"] {
+    background: var(--accent);
+    color: var(--accent-ink);
+    font-weight: 700;
+}
+@media (width > 48rem) {
+    .menu-layout { grid-template-columns: 13rem minmax(0, 1fr); }
+    .menu-categories ul { flex-direction: column; }
+}
+
 .drinks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 14.5rem), 1fr)); gap: .9rem; }
 .drink {
     display: flex;
