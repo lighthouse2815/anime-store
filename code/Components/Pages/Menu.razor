@@ -45,10 +45,9 @@
                     }
                 </nav>
             }
-            <div class="menu-cart">
-                <OrderCart @ref="cart" QuantityChanged="quantity => cartQuantity = quantity" />
-            </div>
         </section>
+
+        <OrderCart @ref="cart" QuantityChanged="quantity => cartQuantity = quantity" />
     </div>
 }
 
