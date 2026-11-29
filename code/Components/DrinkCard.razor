@@ -9,8 +9,7 @@
                 var line = new CartLine(Drink.Id, Drink.Name, price);
                 <AuthorizeView>
                     <Authorized>
-                        <button type="button" class="secondary add-drink" @onclick="() => AddToCart.InvokeAsync(line)">Thêm vào giỏ</button>
-                        <button type="button" class="add-drink" @onclick="() => BuyNow.InvokeAsync(line)">Mua hàng</button>
+                        <button type="button" class="add-drink" @onclick="() => AddToCart.InvokeAsync(line)">Mua hàng</button>
                     </Authorized>
                     <NotAuthorized>
                         <a class="add-drink" href="/Account/Login">Đăng nhập để mua</a>
@@ -29,7 +28,4 @@
 
     [Parameter, EditorRequired]
     public EventCallback<CartLine> AddToCart { get; set; }
-
-    [Parameter, EditorRequired]
-    public EventCallback<CartLine> BuyNow { get; set; }
 }

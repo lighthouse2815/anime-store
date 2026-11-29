@@ -24,7 +24,7 @@
                 <div class="drinks">
                     @foreach (var drink in menu.Drinks)
                     {
-                        <DrinkCard Drink="@drink" AddToCart="AddToCartAsync" BuyNow="BuyNowAsync" @key="drink.Id" />
+                        <DrinkCard Drink="@drink" AddToCart="AddToCartAsync" @key="drink.Id" />
                     }
                 </div>
             }
@@ -63,12 +63,6 @@
     private int cartQuantity;
 
     private Task AddToCartAsync(CartLine drink) => cart?.AddAsync(drink) ?? Task.CompletedTask;
-
-    private async Task BuyNowAsync(CartLine drink)
-    {
-        await AddToCartAsync(drink);
-        await ShowCartAsync();
-    }
 
     private Task ShowCartAsync() => cart?.FocusAsync().AsTask() ?? Task.CompletedTask;
 
