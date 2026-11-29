@@ -1,0 +1,98 @@
+@page "/admin/nguoi-dung"
+@attribute [Authorize(Roles = DatabaseInitializer.AdminRole)]
+@layout AdminLayout
+@using Microsoft.AspNetCore.WebUtilities
+@inject ApplicationDbContext Database
+
+<PageTitle>Người dùng · Quản trị</PageTitle>
+<h1>Quản lý người dùng</h1>
+
+<form class="admin-filters" method="get" action="/admin/nguoi-dung">
+    <div class="field">
+        <label for="user-search">Email hoặc tên đăng nhập</label>
+        <input id="user-search" type="search" name="search" value="@Search" />
+    </div>
+    <button type="submit">Tìm tài khoản</button>
+</form>
+
+@if (users.Count == 0)
+{
+    <p class="notice">Không tìm thấy tài khoản.</p>
+}
+else
+{
+    <div class="table-wrap" role="region" aria-label="Danh sách người dùng" tabindex="0">
+        <table class="admin-table">
+            <thead><tr><th scope="col">Tài khoản</th><th scope="col">Vai trò</th><th scope="col">Trạng thái</th><th scope="col">Thao tác</th></tr></thead>
+            <tbody>
+                @foreach (var user in users.Take(PageSize))
+                {
+                    <tr>
+                        <th scope="row">@(user.Email ?? user.UserName)</th>
+                        <td>@(user.IsAdmin ? "Quản trị viên" : "Khách hàng")</td>
+                        <td>@(user.IsLocked ? "Đang khóa" : "Đang hoạt động")</td>
+                        <td>
+                            @if (!user.IsAdmin)
+                            {
+                                <a href="/admin/nguoi-dung/@user.Id" aria-label="Quản lý @(user.Email ?? user.UserName)">Quản lý</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@if (currentPage > 1 || users.Count > PageSize)
+{
+    <nav class="pagination" aria-label="Phân trang người dùng">
+        @if (currentPage > 1)
+        {
+            <a href="@PageUrl(currentPage - 1)">Trang trước</a>
+        }
+        <span>Trang @currentPage</span>
+        @if (users.Count > PageSize)
+        {
+            <a href="@PageUrl(currentPage + 1)">Trang sau</a>
+        }
+    </nav>
+}
+
+@code {
+    private const int PageSize = 25;
+    [SupplyParameterFromQuery] private string? Search { get; set; }
+    [SupplyParameterFromQuery] private int? Page { get; set; }
+
+    private int currentPage;
+    private List<UserRow> users = [];
+
+    protected override async Task OnParametersSetAsync()
+    {
+        currentPage = Math.Clamp(Page ?? 1, 1, int.MaxValue / PageSize);
+        var query = Database.Users.AsNoTracking();
+        var search = Search?.Trim().ToUpperInvariant();
+        if (!string.IsNullOrEmpty(search))
+        {
+            query = query.Where(user => (user.NormalizedEmail != null && user.NormalizedEmail.Contains(search))
+                || (user.NormalizedUserName != null && user.NormalizedUserName.Contains(search)));
+        }
+
+        var now = DateTimeOffset.UtcNow;
+        users = await query.OrderBy(user => user.NormalizedEmail).ThenBy(user => user.Id)
+            .Skip((currentPage - 1) * PageSize).Take(PageSize + 1)
+            .Select(user => new UserRow(user.Id, user.Email, user.UserName,
+                Database.UserRoles.Any(link => link.UserId == user.Id
+                    && Database.Roles.Any(role => role.Id == link.RoleId && role.Name == DatabaseInitializer.AdminRole)),
+                user.LockoutEnabled && user.LockoutEnd > now))
+            .ToListAsync();
+    }
+
+    private string PageUrl(int page) => QueryHelpers.AddQueryString("/admin/nguoi-dung", new Dictionary<string, string?>
+    {
+        ["page"] = page.ToString(CultureInfo.InvariantCulture),
+        ["search"] = Search
+    });
+
+    private sealed record UserRow(Guid Id, string? Email, string? UserName, bool IsAdmin, bool IsLocked);
+}

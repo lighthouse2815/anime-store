@@ -1,0 +1,79 @@
+@page "/admin/nguoi-dung/{Id:guid}"
+@attribute [Authorize(Roles = DatabaseInitializer.AdminRole)]
+@layout AdminLayout
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<IdentityUser<Guid>> Users
+@inject NavigationManager Navigation
+
+<PageTitle>Tài khoản · Quản trị</PageTitle>
+<a href="/admin/nguoi-dung">Danh sách người dùng</a>
+<h1>Quản lý tài khoản</h1>
+
+@if (user is null)
+{
+    <p class="notice">Không tìm thấy tài khoản khách hàng.</p>
+}
+else if (Input is not null)
+{
+    <p>@(user.Email ?? user.UserName)</p>
+    <EditForm Model="Input" FormName="edit-user-lock" OnSubmit="SaveAsync" class="admin-form notice">
+        @if (error is not null)
+        {
+            <p class="cart-message" role="alert">@error</p>
+        }
+        <div class="field">
+            <label for="user-lock-status">Trạng thái đăng nhập</label>
+            <InputSelect id="user-lock-status" @bind-Value="Input.Locked">
+                <option value="False">Cho phép đăng nhập</option>
+                <option value="True">Khóa đăng nhập</option>
+            </InputSelect>
+        </div>
+        <button type="submit">Lưu trạng thái</button>
+    </EditForm>
+}
+
+@code {
+    [Parameter] public Guid Id { get; set; }
+    [CascadingParameter] private HttpContext Http { get; set; } = default!;
+    [SupplyParameterFromForm(FormName = "edit-user-lock")]
+    private LockInput Input { get; set; } = default!;
+
+    private IdentityUser<Guid>? user;
+    private string? error;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        user = await Users.FindByIdAsync(Id.ToString());
+        if (user is null || await Users.IsInRoleAsync(user, DatabaseInitializer.AdminRole))
+        {
+            user = null;
+            Http.Response.StatusCode = StatusCodes.Status404NotFound;
+            return;
+        }
+
+        Input ??= new LockInput { Locked = await Users.IsLockedOutAsync(user) };
+    }
+
+    private async Task SaveAsync()
+    {
+        if (user is null)
+            return;
+
+        user.LockoutEnabled = true;
+        user.LockoutEnd = Input.Locked ? DateTimeOffset.MaxValue : null;
+        user.AccessFailedCount = 0;
+        var result = await Users.UpdateSecurityStampAsync(user);
+        if (!result.Succeeded)
+        {
+            error = "Không lưu được trạng thái. Hãy tải lại trang và thử lại.";
+            return;
+        }
+
+        Navigation.NavigateTo("/admin/nguoi-dung");
+    }
+
+    private sealed class LockInput
+    {
+        public bool Locked { get; set; }
+    }
+}
