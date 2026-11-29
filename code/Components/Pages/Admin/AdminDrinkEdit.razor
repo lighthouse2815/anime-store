@@ -48,6 +48,17 @@ else if (Input is not null)
         </div>
         <button type="submit">Lưu đồ uống</button>
     </EditForm>
+    @if (Id.HasValue)
+    {
+        <details class="notice">
+            <summary>Xóa đồ uống</summary>
+            <p>Các đơn đã đặt vẫn giữ tên và giá tại thời điểm mua.</p>
+            <form method="post" @formname="delete-drink" @onsubmit="DeleteAsync">
+                <AntiforgeryToken />
+                <button type="submit">Xác nhận xóa đồ uống</button>
+            </form>
+        </details>
+    }
 }
 
 @code {
@@ -107,5 +118,14 @@ else if (Input is not null)
         }
 
         Navigation.NavigateTo("/admin/thuc-don");
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (Id is Guid id)
+        {
+            await Drinks.DeleteAsync(id);
+            Navigation.NavigateTo("/admin/thuc-don");
+        }
     }
 }

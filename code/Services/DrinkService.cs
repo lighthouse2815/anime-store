@@ -80,6 +80,9 @@ public class DrinkService(ApplicationDbContext database)
         await database.SaveChangesAsync();
     }
 
+    public Task<int> DeleteAsync(Guid id) =>
+        database.Drinks.Where(drink => drink.Id == id).ExecuteDeleteAsync();
+
     private IOrderedQueryable<Category> Categories() =>
         database.Categories.AsNoTracking().OrderBy(category => category.Name).ThenBy(category => category.Id);
 }
