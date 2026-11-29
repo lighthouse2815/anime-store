@@ -51,19 +51,6 @@
                 </tbody>
             </table>
         </div>
-        @if (page > 1 || hasNextPage)
-        {
-            <nav class="pagination orders-pagination" aria-label="Phân trang lịch sử mua hàng">
-                @if (page > 1)
-                {
-                    <a href="@($"/lich-su-mua-hang?page={page - 1}")">Trang trước</a>
-                }
-                @if (hasNextPage)
-                {
-                    <a href="@($"/lich-su-mua-hang?page={page + 1}")">Trang sau</a>
-                }
-            </nav>
-        }
     }
 </div>
 
@@ -74,22 +61,14 @@
     [CascadingParameter]
     private Task<AuthenticationState> AuthenticationState { get; set; } = default!;
 
-    [SupplyParameterFromQuery(Name = "page")]
-    public int? PageNumber { get; set; }
-
     private List<Order> history = [];
-    private int page;
-    private bool hasNextPage;
 
-    protected override async Task OnParametersSetAsync()
+    protected override async Task OnInitializedAsync()
     {
         var state = await AuthenticationState;
         if (Guid.TryParse(Users.GetUserId(state.User), out var customerId))
         {
-            var result = await Orders.GetCustomerListAsync(customerId, PageNumber ?? 1);
-            history = result.Orders;
-            page = result.Page;
-            hasNextPage = page < result.PageCount;
+            history = await Orders.GetCustomerListAsync(customerId);
         }
     }
 

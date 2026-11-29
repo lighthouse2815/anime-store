@@ -16,10 +16,13 @@ public class OrderService(ApplicationDbContext database)
         return await GetPageAsync(query, page);
     }
 
-    public Task<(List<Order> Orders, int Page, int PageCount)> GetCustomerListAsync(Guid customerId, int page) =>
-        GetPageAsync(database.Orders.AsNoTracking()
+    public Task<List<Order>> GetCustomerListAsync(Guid customerId) =>
+        database.Orders.AsNoTracking()
             .Where(order => order.CustomerId == customerId)
-            .Include(order => order.Items), page);
+            .Include(order => order.Items)
+            .OrderByDescending(order => order.CreatedAt)
+            .ThenBy(order => order.Id)
+            .ToListAsync();
 
     private static async Task<(List<Order> Orders, int Page, int PageCount)> GetPageAsync(IQueryable<Order> query, int page)
     {
