@@ -7,11 +7,19 @@
 <h1>Tổng quan quản trị</h1>
 
 <dl class="admin-summary">
-    <div class="notice"><dt>Đơn mới</dt><dd>@counts.GetValueOrDefault(OrderStatus.New)</dd></div>
-    <div class="notice"><dt>Đang chuẩn bị</dt><dd>@counts.GetValueOrDefault(OrderStatus.Preparing)</dd></div>
-    <div class="notice"><dt>Hoàn tất</dt><dd>@counts.GetValueOrDefault(OrderStatus.Completed)</dd></div>
-    <div class="notice"><dt>Đã hủy</dt><dd>@counts.GetValueOrDefault(OrderStatus.Cancelled)</dd></div>
+    @foreach (var status in Enum.GetValues<OrderStatus>())
+    {
+        <div class="notice">
+            <dt><a href="/admin/don-hang?status=@status">@AdminOrderDisplay.Status(status)</a></dt>
+            <dd>@counts.GetValueOrDefault(status)</dd>
+        </div>
+    }
 </dl>
+
+<div class="admin-actions">
+    <a href="/admin/don-hang">Xem tất cả đơn hàng</a>
+    <a href="/admin/thuc-don/them">Thêm đồ uống</a>
+</div>
 
 @code {
     private Dictionary<OrderStatus, int> counts = [];
