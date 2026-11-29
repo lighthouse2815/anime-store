@@ -30,6 +30,14 @@ else if (Input is not null)
         </div>
         <button type="submit">Lưu trạng thái</button>
     </EditForm>
+    <details class="notice">
+        <summary>Xóa tài khoản</summary>
+        <p>Khách hàng sẽ mất quyền đăng nhập và xem đơn cũ. Đơn hàng vẫn được lưu tại cửa hàng.</p>
+        <form method="post" @formname="delete-customer" @onsubmit="DeleteAsync">
+            <AntiforgeryToken />
+            <button type="submit">Xác nhận xóa tài khoản</button>
+        </form>
+    </details>
 }
 
 @code {
@@ -66,6 +74,21 @@ else if (Input is not null)
         if (!result.Succeeded)
         {
             error = "Không lưu được trạng thái. Hãy tải lại trang và thử lại.";
+            return;
+        }
+
+        Navigation.NavigateTo("/admin/nguoi-dung");
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (user is null)
+            return;
+
+        var result = await Users.DeleteAsync(user);
+        if (!result.Succeeded)
+        {
+            error = "Không xóa được tài khoản. Hãy tải lại trang và thử lại.";
             return;
         }
 
