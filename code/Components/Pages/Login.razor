@@ -1,5 +1,6 @@
 @page "/admin/dang-nhap"
 @page "/Account/Login"
+@using System.ComponentModel.DataAnnotations
 @using Microsoft.AspNetCore.Http.HttpResults
 @using Microsoft.AspNetCore.Identity
 @inject SignInManager<IdentityUser<Guid>> SignIn
@@ -8,7 +9,7 @@
 
 <PageTitle>Đăng nhập</PageTitle>
 
-<EditForm Model="Credentials" FormName="admin-login" OnValidSubmit="LoginAsync" class="admin-form admin-login notice">
+<EditForm Model="Credentials" FormName="account-login" OnValidSubmit="LoginAsync" class="admin-form admin-login notice">
     <h1>Đăng nhập</h1>
     <DataAnnotationsValidator />
     <ValidationSummary />
@@ -17,19 +18,18 @@
         <p class="cart-message" role="alert">Không thể đăng nhập. Kiểm tra thông tin và thử lại.</p>
     }
     <div class="field">
-        <label for="admin-email">Email</label>
-        <InputText id="admin-email" type="email" @bind-Value="Credentials.Email" autocomplete="username" required />
+        <label for="login-email">Email</label>
+        <InputText id="login-email" type="email" @bind-Value="Credentials.Email" autocomplete="username" required />
     </div>
     <div class="field">
-        <label for="admin-password">Mật khẩu</label>
-        <input id="admin-password" name="Credentials.Password" type="password" autocomplete="current-password" required />
+        <label for="login-password">Mật khẩu</label>
+        <input id="login-password" name="Credentials.Password" type="password" autocomplete="current-password" required />
     </div>
     <button type="submit">Đăng nhập</button>
-    <a href="/Account/Register">Tạo tài khoản mua hàng</a>
 </EditForm>
 
 @code {
-    [SupplyParameterFromForm(FormName = "admin-login")]
+    [SupplyParameterFromForm(FormName = "account-login")]
     private LoginInput Credentials { get; set; } = default!;
 
     [SupplyParameterFromQuery]
@@ -48,7 +48,7 @@
                 isPersistent: false, lockoutOnFailure: true);
             if (result.Succeeded)
             {
-                Navigation.NavigateTo(RedirectHttpResult.IsLocalUrl(ReturnUrl) ? ReturnUrl! : "/do-uong");
+                Navigation.NavigateTo(RedirectHttpResult.IsLocalUrl(ReturnUrl) ? ReturnUrl! : "/");
                 return;
             }
         }
