@@ -13,6 +13,16 @@ public class OrderService(ApplicationDbContext database)
         if (status.HasValue)
             query = query.Where(order => order.Status == status);
 
+        return await GetPageAsync(query, page);
+    }
+
+    public Task<(List<Order> Orders, int Page, int PageCount)> GetCustomerListAsync(Guid customerId, int page) =>
+        GetPageAsync(database.Orders.AsNoTracking()
+            .Where(order => order.CustomerId == customerId)
+            .Include(order => order.Items), page);
+
+    private static async Task<(List<Order> Orders, int Page, int PageCount)> GetPageAsync(IQueryable<Order> query, int page)
+    {
         const int pageSize = 25;
         var pageCount = Math.Max(1, (int)Math.Ceiling(await query.CountAsync() / (double)pageSize));
         page = Math.Clamp(page, 1, pageCount);

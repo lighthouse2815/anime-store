@@ -1,0 +1,102 @@
+@page "/lich-su-mua-hang"
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Identity
+@attribute [Authorize]
+@inject UserManager<IdentityUser<Guid>> Users
+@inject OrderService Orders
+
+<PageTitle>Lịch sử mua hàng</PageTitle>
+
+<header class="orders-heading">
+    <h1>Lịch sử mua hàng</h1>
+</header>
+
+<div class="orders-panel">
+    @if (history.Count == 0)
+    {
+        <p class="orders-empty">Bạn chưa có đơn hàng. <a href="/">Xem thực đơn</a></p>
+    }
+    else
+    {
+        <div class="orders-table">
+            <table class="admin-table" aria-label="Đơn hàng của bạn">
+                <thead>
+                    <tr>
+                        <th scope="col">Đơn hàng</th>
+                        <th scope="col">Ngày đặt</th>
+                        <th scope="col">Trạng thái</th>
+                        <th scope="col">Tổng tiền</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var order in history)
+                    {
+                        <tr @key="order.Id">
+                            <td>
+                                <details>
+                                    <summary>Mã đơn @order.Id.ToString("N")[..8]</summary>
+                                    <ul>
+                                        @foreach (var item in order.Items)
+                                        {
+                                            <li @key="item.Id">@item.DrinkName × @item.Quantity</li>
+                                        }
+                                    </ul>
+                                </details>
+                            </td>
+                            <td class="order-time">@TimeZoneInfo.ConvertTimeFromUtc(order.CreatedAt, Vietnam).ToString("dd/MM/yyyy HH:mm", Vietnamese)</td>
+                            <td><span class="order-status" data-status="@order.Status">@StatusText(order.Status)</span></td>
+                            <td class="table-price">@order.Items.Sum(item => item.UnitPrice * item.Quantity).ToString("C0", Vietnamese)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        @if (pageCount > 1)
+        {
+            <nav class="pagination orders-pagination" aria-label="Phân trang lịch sử mua hàng">
+                @if (page > 1)
+                {
+                    <a href="@($"/lich-su-mua-hang?page={page - 1}")">Trang trước</a>
+                }
+                <span aria-current="page">Trang @(page) / @pageCount</span>
+                @if (page < pageCount)
+                {
+                    <a href="@($"/lich-su-mua-hang?page={page + 1}")">Trang sau</a>
+                }
+            </nav>
+        }
+    }
+</div>
+
+@code {
+    private static readonly CultureInfo Vietnamese = CultureInfo.GetCultureInfo("vi-VN");
+    private static readonly TimeZoneInfo Vietnam = TimeZoneInfo.FindSystemTimeZoneById("Asia/Ho_Chi_Minh");
+
+    [CascadingParameter]
+    private Task<AuthenticationState> AuthenticationState { get; set; } = default!;
+
+    [SupplyParameterFromQuery(Name = "page")]
+    public int? PageNumber { get; set; }
+
+    private List<Order> history = [];
+    private int page;
+    private int pageCount;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var state = await AuthenticationState;
+        if (Guid.TryParse(Users.GetUserId(state.User), out var customerId))
+        {
+            (history, page, pageCount) = await Orders.GetCustomerListAsync(customerId, PageNumber ?? 1);
+        }
+    }
+
+    private static string StatusText(OrderStatus status) => status switch
+    {
+        OrderStatus.New => "Đơn mới",
+        OrderStatus.Preparing => "Đang chuẩn bị",
+        OrderStatus.Completed => "Hoàn tất",
+        OrderStatus.Cancelled => "Đã hủy",
+        _ => "Không xác định",
+    };
+}
