@@ -1,10 +1,35 @@
 <article class="drink">
     <img src="@Drink.Image" alt="" loading="lazy" />
-    <h2>@Drink.Name</h2>
-    <p>@Drink.Price</p>
+    <div class="drink-body">
+        <h2>@Drink.Name</h2>
+        <div class="drink-actions">
+            <p class="price">@(Drink.Price is > 0 ? Drink.Price.Value.ToString("C0", Vietnamese) : "Chưa mở bán")</p>
+            @if (Drink.Price is > 0 and var price)
+            {
+                var line = new CartLine(Drink.Id, Drink.Name, price);
+                <AuthorizeView>
+                    <Authorized>
+                        <button type="button" class="secondary add-drink" @onclick="() => AddToCart.InvokeAsync(line)">Thêm vào giỏ</button>
+                        <button type="button" class="add-drink" @onclick="() => BuyNow.InvokeAsync(line)">Mua hàng</button>
+                    </Authorized>
+                    <NotAuthorized>
+                        <a class="add-drink" href="/Account/Login">Đăng nhập để mua</a>
+                    </NotAuthorized>
+                </AuthorizeView>
+            }
+        </div>
+    </div>
 </article>
 
 @code {
+    private static readonly CultureInfo Vietnamese = CultureInfo.GetCultureInfo("vi-VN");
+
     [Parameter, EditorRequired]
     public Drink Drink { get; set; } = null!;
+
+    [Parameter, EditorRequired]
+    public EventCallback<CartLine> AddToCart { get; set; }
+
+    [Parameter, EditorRequired]
+    public EventCallback<CartLine> BuyNow { get; set; }
 }

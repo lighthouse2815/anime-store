@@ -3,7 +3,7 @@
 @inject IServiceScopeFactory Scopes
 @inject ILogger<OrderCart> Logger
 
-<aside id="gio-hang" class="cart" aria-labelledby="cart-title" tabindex="-1">
+<aside @ref="cartPanel" id="gio-hang" class="cart" aria-labelledby="cart-title" tabindex="-1">
     <h2 id="cart-title">Giỏ hàng</h2>
 
     @if (receipt is Guid orderId)
@@ -92,6 +92,10 @@
     private bool isSubmitting;
     private Guid? receipt;
     private string? message;
+
+    private ElementReference cartPanel;
+
+    public ValueTask FocusAsync() => cartPanel.FocusAsync();
 
     public async Task AddAsync(CartLine drink)
     {

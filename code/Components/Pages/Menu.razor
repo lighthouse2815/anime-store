@@ -1,7 +1,13 @@
 @page "/"
-@inject DrinkService DrinkService
+@rendermode InteractiveServer
+@inject IServiceScopeFactory Scopes
 
 <PageTitle>Cửa hàng đồ uống</PageTitle>
+
+<div class="menu-heading">
+    <h1>Thực đơn đồ uống</h1>
+    <button type="button" class="secondary cart-link" @onclick="ShowCartAsync">Giỏ hàng (@cartQuantity)</button>
+</div>
 
 @if (menu is not null)
 {
@@ -18,7 +24,7 @@
                 <div class="drinks">
                     @foreach (var drink in menu.Drinks)
                     {
-                        <DrinkCard Drink="@drink" @key="drink.Id" />
+                        <DrinkCard Drink="@drink" AddToCart="AddToCartAsync" BuyNow="BuyNowAsync" @key="drink.Id" />
                     }
                 </div>
             }
@@ -39,6 +45,9 @@
                     }
                 </nav>
             }
+            <div class="menu-cart">
+                <OrderCart @ref="cart" QuantityChanged="quantity => cartQuantity = quantity" />
+            </div>
         </section>
     </div>
 }
@@ -51,13 +60,27 @@
     public Guid? CategoryId { get; set; }
 
     private DrinkPageViewModel? menu;
+    private OrderCart? cart;
+    private int cartQuantity;
+
+    private Task AddToCartAsync(CartLine drink) => cart?.AddAsync(drink) ?? Task.CompletedTask;
+
+    private async Task BuyNowAsync(CartLine drink)
+    {
+        await AddToCartAsync(drink);
+        await ShowCartAsync();
+    }
+
+    private Task ShowCartAsync() => cart?.FocusAsync().AsTask() ?? Task.CompletedTask;
 
     private static string PageHref(int page, Guid? categoryId) =>
         categoryId is Guid id ? $"/?category={id}&page={page}" : $"/?page={page}";
 
     protected override async Task OnParametersSetAsync()
     {
-        menu = await DrinkService.GetPageAsync(
+        await using var scope = Scopes.CreateAsyncScope();
+        var drinks = scope.ServiceProvider.GetRequiredService<DrinkService>();
+        menu = await drinks.GetPageAsync(
             categoryId: CategoryId,
             page: PageNumber ?? 1,
             search: null
