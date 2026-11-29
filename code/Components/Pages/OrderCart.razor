@@ -85,7 +85,7 @@
 @code {
     private static readonly CultureInfo Vietnamese = CultureInfo.GetCultureInfo("vi-VN");
     [CascadingParameter] private Task<AuthenticationState> AuthenticationState { get; set; } = default!;
-    private readonly List<CartEntry> items = [];
+    private List<CartEntry> items = [];
     private CheckoutViewModel checkout = new() { OrderId = Guid.NewGuid() };
     private bool isSubmitting;
     private Guid? receipt;
@@ -129,16 +129,15 @@
     private void ChangeQuantity(int index, int delta)
     {
         var item = items[index];
-        var quantity = item.Quantity + delta;
-        if (quantity is >= 1 and <= CartItem.MaxQuantity)
-        {
-            items[index] = item with { Quantity = quantity };
-            message = null;
-        }
-        else
+        var quantity = Math.Max(1, item.Quantity + delta);
+        if (quantity > CartItem.MaxQuantity)
         {
             message = $"Mỗi món chỉ được đặt tối đa {CartItem.MaxQuantity} ly.";
+            return;
         }
+
+        items[index] = item with { Quantity = quantity };
+        message = null;
     }
 
     private void Remove(Guid drinkId)
@@ -210,13 +209,10 @@
             await using var scope = Scopes.CreateAsyncScope();
             var orders = scope.ServiceProvider.GetRequiredService<OrderService>();
             var prices = await orders.GetCartLinesAsync(items.Select(item => item.Drink.DrinkId).ToArray());
-            var current = prices.ToDictionary(drink => drink.DrinkId);
-            items.RemoveAll(item => !current.ContainsKey(item.Drink.DrinkId));
-            for (var index = 0; index < items.Count; index++)
-            {
-                var item = items[index];
-                items[index] = item with { Drink = current[item.Drink.DrinkId] };
-            }
+            items = items.Join(prices,
+                item => item.Drink.DrinkId,
+                drink => drink.DrinkId,
+                (item, drink) => item with { Drink = drink }).ToList();
 
             message = "Thực đơn đã thay đổi. Vui lòng kiểm tra giỏ hàng trước khi đặt lại.";
         }
