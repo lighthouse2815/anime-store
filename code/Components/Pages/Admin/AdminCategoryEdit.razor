@@ -2,6 +2,7 @@
 @page "/admin/danh-muc/{Id:guid}"
 @attribute [Authorize(Roles = DatabaseInitializer.AdminRole)]
 @layout AdminLayout
+@using Npgsql
 @inject ApplicationDbContext Database
 @inject NavigationManager Navigation
 
@@ -28,6 +29,17 @@ else if (Input is not null)
         </div>
         <button type="submit">Lưu danh mục</button>
     </EditForm>
+    @if (Id.HasValue)
+    {
+        <details class="notice">
+            <summary>Xóa danh mục</summary>
+            <p>Hãy chuyển các đồ uống sang danh mục khác trước khi xóa.</p>
+            <form method="post" @formname="delete-category" @onsubmit="DeleteAsync">
+                <AntiforgeryToken />
+                <button type="submit">Xác nhận xóa danh mục</button>
+            </form>
+        </details>
+    }
 }
 
 @code {
@@ -77,6 +89,24 @@ else if (Input is not null)
         catch (DbUpdateConcurrencyException)
         {
             error = "Danh mục đã thay đổi. Hãy tải lại trang và thử lại.";
+            return;
+        }
+
+        Navigation.NavigateTo("/admin/danh-muc");
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (Id is not Guid id)
+            return;
+
+        try
+        {
+            await Database.Categories.Where(value => value.Id == id).ExecuteDeleteAsync();
+        }
+        catch (PostgresException exception) when (exception.SqlState == PostgresErrorCodes.ForeignKeyViolation)
+        {
+            error = "Danh mục vẫn còn đồ uống. Hãy chuyển chúng sang danh mục khác trước khi xóa.";
             return;
         }
 
