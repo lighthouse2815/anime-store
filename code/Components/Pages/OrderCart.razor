@@ -1,5 +1,5 @@
 @using Koi.Web.Exceptions
-@using Microsoft.AspNetCore.Identity
+@using System.Security.Claims
 @inject IServiceScopeFactory Scopes
 @inject ILogger<OrderCart> Logger
 
@@ -167,19 +167,16 @@
         try
         {
             await using var scope = Scopes.CreateAsyncScope();
-            var signIn = scope.ServiceProvider.GetRequiredService<SignInManager<IdentityUser<Guid>>>();
             var principal = (await AuthenticationState).User;
-            var user = principal.Identity?.IsAuthenticated == true
-                ? await signIn.ValidateSecurityStampAsync(principal)
-                : null;
-            if (user is null)
+            if (principal.Identity?.IsAuthenticated != true ||
+                !Guid.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out var customerId))
             {
                 message = "Vui lòng đăng nhập lại để đặt món.";
                 return;
             }
 
             var orders = scope.ServiceProvider.GetRequiredService<OrderService>();
-            receipt = await orders.CheckoutAsync(checkout, user.Id);
+            receipt = await orders.CheckoutAsync(checkout, customerId);
             items.Clear();
             checkout = new CheckoutViewModel { OrderId = Guid.NewGuid() };
         }
