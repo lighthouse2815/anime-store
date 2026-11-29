@@ -1,0 +1,37 @@
+@page "/admin/danh-muc"
+@attribute [Authorize(Roles = DatabaseInitializer.AdminRole)]
+@layout AdminLayout
+@inject ApplicationDbContext Database
+
+<PageTitle>Danh mục · Quản trị</PageTitle>
+<div class="menu-heading">
+    <h1>Quản lý danh mục</h1>
+    <a href="/admin/danh-muc/them">Thêm danh mục</a>
+</div>
+
+<div class="table-wrap" role="region" aria-label="Danh sách danh mục" tabindex="0">
+    <table class="admin-table">
+        <thead><tr><th scope="col">Tên danh mục</th><th scope="col">Số đồ uống</th><th scope="col">Thao tác</th></tr></thead>
+        <tbody>
+            @foreach (var category in categories)
+            {
+                <tr>
+                    <th scope="row">@category.Name</th>
+                    <td>@category.DrinkCount</td>
+                    <td><a href="/admin/danh-muc/@category.Id" aria-label="Sửa @category.Name">Sửa</a></td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
+
+@code {
+    private List<CategoryRow> categories = [];
+
+    protected override async Task OnInitializedAsync() =>
+        categories = await Database.Categories.OrderBy(category => category.Name)
+            .Select(category => new CategoryRow(category.Id, category.Name, category.Drinks.Count))
+            .ToListAsync();
+
+    private sealed record CategoryRow(Guid Id, string Name, int DrinkCount);
+}

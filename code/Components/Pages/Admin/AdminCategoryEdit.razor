@@ -1,0 +1,91 @@
+@page "/admin/danh-muc/them"
+@page "/admin/danh-muc/{Id:guid}"
+@attribute [Authorize(Roles = DatabaseInitializer.AdminRole)]
+@layout AdminLayout
+@inject ApplicationDbContext Database
+@inject NavigationManager Navigation
+
+<PageTitle>@Heading · Quản trị</PageTitle>
+<a href="/admin/danh-muc">Danh sách danh mục</a>
+<h1>@Heading</h1>
+
+@if (notFound)
+{
+    <p class="notice">Không tìm thấy danh mục.</p>
+}
+else
+{
+    <EditForm Model="Input" FormName="edit-category" OnValidSubmit="SaveAsync" class="admin-form notice">
+        <DataAnnotationsValidator />
+        <ValidationSummary />
+        @if (error is not null)
+        {
+            <p class="cart-message" role="alert">@error</p>
+        }
+        <div class="field">
+            <label for="category-name">Tên danh mục</label>
+            <InputText id="category-name" @bind-Value="Input.Name" maxlength="200" required />
+        </div>
+        <button type="submit">Lưu danh mục</button>
+    </EditForm>
+}
+
+@code {
+    [Parameter] public Guid? Id { get; set; }
+    [CascadingParameter] private HttpContext Http { get; set; } = default!;
+    [SupplyParameterFromForm(FormName = "edit-category")]
+    private CategoryInput Input { get; set; } = default!;
+
+    private Category? category;
+    private bool notFound;
+    private string? error;
+    private string Heading => Id.HasValue ? "Sửa danh mục" : "Thêm danh mục";
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (Id is Guid id)
+        {
+            category = await Database.Categories.FindAsync(id);
+            if (category is null)
+            {
+                notFound = true;
+                Http.Response.StatusCode = StatusCodes.Status404NotFound;
+                return;
+            }
+        }
+
+        Input ??= new CategoryInput { Name = category?.Name ?? "" };
+    }
+
+    private async Task SaveAsync()
+    {
+        if (notFound)
+            return;
+
+        if (category is null)
+        {
+            category = new Category();
+            Database.Categories.Add(category);
+        }
+
+        category.Name = Input.Name.Trim();
+
+        try
+        {
+            await Database.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            error = "Danh mục đã thay đổi. Hãy tải lại trang và thử lại.";
+            return;
+        }
+
+        Navigation.NavigateTo("/admin/danh-muc");
+    }
+
+    private sealed class CategoryInput
+    {
+        [Required(ErrorMessage = "Hãy nhập tên danh mục."), StringLength(200)]
+        public string Name { get; set; } = "";
+    }
+}
