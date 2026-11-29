@@ -10,19 +10,7 @@
 </div>
 
 <div class="table-wrap" role="region" aria-label="Danh sách danh mục" tabindex="0">
-    <table class="admin-table">
-        <thead><tr><th scope="col">Tên danh mục</th><th scope="col">Số đồ uống</th><th scope="col">Thao tác</th></tr></thead>
-        <tbody>
-            @foreach (var category in categories)
-            {
-                <tr>
-                    <th scope="row">@category.Name</th>
-                    <td>@category.DrinkCount</td>
-                    <td><a href="/admin/danh-muc/@category.Id" aria-label="Sửa @category.Name">Sửa</a></td>
-                </tr>
-            }
-        </tbody>
-    </table>
+    <Iam categories="@categories"></Iam>
 </div>
 
 @code {
@@ -33,5 +21,5 @@
             .Select(category => new CategoryRow(category.Id, category.Name, category.Drinks.Count))
             .ToListAsync();
 
-    private sealed record CategoryRow(Guid Id, string Name, int DrinkCount);
+    public sealed record CategoryRow(Guid Id, string Name, int DrinkCount);
 }
