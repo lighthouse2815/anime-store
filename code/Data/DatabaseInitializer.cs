@@ -11,8 +11,6 @@ public static class DatabaseInitializer
     {
         using var scope = services.CreateScope();
         var database = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
-        // One PostgreSQL session serializes migrations and Identity bootstrap across app instances.
-        // https://www.postgresql.org/docs/17/explicit-locking.html#ADVISORY-LOCKS
         await database.Database.OpenConnectionAsync();
         try
         {

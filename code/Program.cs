@@ -32,10 +32,11 @@ builder.Services.ConfigureApplicationCookie(options =>
 });
 builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddAuthorization();
-builder.Services.AddScoped<OrderService>();
-builder.Services.AddScoped<DrinkService>();
 builder.Services.AddProblemDetails();
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
+
+builder.Services.AddScoped<OrderService>();
+builder.Services.AddScoped<DrinkService>();
 
 var app = builder.Build();
 
