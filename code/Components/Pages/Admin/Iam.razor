@@ -1,20 +1,14 @@
-<table class="admin-table">
-        <thead><tr><th scope="col">Tên danh mục</th><th scope="col">Số đồ uống</th><th scope="col">Thao tác</th></tr></thead>
-        <tbody>
-            @foreach (var category in categories)
-            {
-                <tr>
-                    <th scope="row">@category.Name</th>
-                    <td>@category.DrinkCount</td>
-                    <td><a href="/admin/danh-muc/@category.Id" aria-label="Sửa @category.Name">Sửa</a></td>
-                </tr>
-            }
-        </tbody>
-    </table>
+<form class="admin-filters" method="get" action="/admin/nguoi-dung">
+    <div class="field">
+        <label for="user-search">Email hoặc tên đăng nhập</label>
+        <input id="user-search" type="search" name="search" value="@Search" />
+    </div>
+    <button type="submit">Tìm tài khoản</button>
+</form>
 
 @code {
     [Parameter, EditorRequired]
-    public List<AdminCategories.CategoryRow> categories { get; set; } = [];
+    public String? Search { get; set; }
 
 
 }

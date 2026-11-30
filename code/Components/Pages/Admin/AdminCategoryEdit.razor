@@ -81,16 +81,7 @@ else if (Input is not null)
         }
 
         category.Name = Input.Name.Trim();
-
-        try
-        {
-            await Database.SaveChangesAsync();
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            error = "Danh mục đã thay đổi. Hãy tải lại trang và thử lại.";
-            return;
-        }
+        await Database.SaveChangesAsync();
 
         Navigation.NavigateTo("/admin/danh-muc");
     }
@@ -100,15 +91,7 @@ else if (Input is not null)
         if (Id is not Guid id)
             return;
 
-        try
-        {
-            await Database.Categories.Where(value => value.Id == id).ExecuteDeleteAsync();
-        }
-        catch (PostgresException exception) when (exception.SqlState == PostgresErrorCodes.ForeignKeyViolation)
-        {
-            error = "Danh mục vẫn còn đồ uống. Hãy chuyển chúng sang danh mục khác trước khi xóa.";
-            return;
-        }
+        await Database.Categories.Where(value => value.Id == id).ExecuteDeleteAsync();
 
         Navigation.NavigateTo("/admin/danh-muc");
     }
