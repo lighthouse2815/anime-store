@@ -83,12 +83,17 @@
 </aside>
 
 @code {
-    private static readonly CultureInfo Vietnamese = CultureInfo.GetCultureInfo("vi-VN");
-    [CascadingParameter] private Task<AuthenticationState> AuthenticationState { get; set; } = default!;
+    [CascadingParameter]
+    private Task<AuthenticationState> AuthenticationState { get; set; } = default!;
+
     private List<CartEntry> items = [];
+
     private CheckoutViewModel checkout = new() { OrderId = Guid.NewGuid() };
+
     private bool isSubmitting;
+
     private Guid? receipt;
+
     private string? message;
 
     public void Add(CartLine drink)
@@ -109,10 +114,6 @@
             items.Add(new CartEntry(drink, 1));
             message = null;
         }
-        else
-        {
-            message = ErrorCode.ORDER_CART_INVALID.Message;
-        }
 
         StateHasChanged();
     }
@@ -120,21 +121,14 @@
     private void AdjustQuantity(Guid drinkId, int delta)
     {
         var index = items.FindIndex(entry => entry.Drink.DrinkId == drinkId);
-        if (!isSubmitting && index >= 0)
-        {
-            ChangeQuantity(index, delta);
-        }
+        ChangeQuantity(index, delta);
+
     }
 
     private void ChangeQuantity(int index, int delta)
     {
         var item = items[index];
-        var quantity = Math.Max(1, item.Quantity + delta);
-        if (quantity > CartItem.MaxQuantity)
-        {
-            message = $"Mỗi món chỉ được đặt tối đa {CartItem.MaxQuantity} ly.";
-            return;
-        }
+        var quantity = item.Quantity + delta;
 
         items[index] = item with { Quantity = quantity };
         message = null;
@@ -142,19 +136,13 @@
 
     private void Remove(Guid drinkId)
     {
-        if (!isSubmitting && items.RemoveAll(item => item.Drink.DrinkId == drinkId) > 0)
-        {
-            message = null;
-        }
+        items.RemoveAll(item => item.Drink.DrinkId == drinkId);
+        message = null;
+
     }
 
     private async Task PlaceOrderAsync()
     {
-        if (isSubmitting || items.Count == 0)
-        {
-            return;
-        }
-
         isSubmitting = true;
         message = null;
         checkout.Items = items.Select(item => new CartItem
@@ -164,63 +152,28 @@
             Quantity = item.Quantity
         }).ToList();
 
-        try
+        var principal = (await AuthenticationState).User;
+        if (principal.Identity?.IsAuthenticated != true ||
+            !Guid.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out var customerId))
         {
-            await using var scope = Scopes.CreateAsyncScope();
-            var principal = (await AuthenticationState).User;
-            if (principal.Identity?.IsAuthenticated != true ||
-                !Guid.TryParse(principal.FindFirstValue(ClaimTypes.NameIdentifier), out var customerId))
-            {
-                message = "Vui lòng đăng nhập lại để đặt món.";
-                return;
-            }
-
-            var orders = scope.ServiceProvider.GetRequiredService<OrderService>();
-            receipt = await orders.CheckoutAsync(checkout, customerId);
-            items.Clear();
-            checkout = new CheckoutViewModel { OrderId = Guid.NewGuid() };
-        }
-        catch (AppException exception)
-        {
-            message = exception.Error.Message;
-            if (exception.Error == ErrorCode.ORDER_PRICE_CHANGED || exception.Error == ErrorCode.ORDER_DRINK_UNAVAILABLE)
-            {
-                await RefreshPricesAsync();
-            }
-        }
-        catch (Exception exception)
-        {
-            Logger.LogError(exception, "Không gửi được đơn đặt đồ uống.");
-            message = "Chưa xác nhận được đơn hàng. Vui lòng thử lại.";
-        }
-        finally
-        {
+            message = "Vui lòng đăng nhập lại để đặt món.";
             isSubmitting = false;
+            return;
         }
+
+        await using var scope = Scopes.CreateAsyncScope();
+        var orders = scope.ServiceProvider.GetRequiredService<OrderService>();
+        await orders.CheckoutAsync(checkout, customerId);
+        items.Clear();
+        checkout = new CheckoutViewModel { OrderId = Guid.NewGuid() };
+        isSubmitting = false;
     }
 
-    private async Task RefreshPricesAsync()
-    {
-        try
-        {
-            await using var scope = Scopes.CreateAsyncScope();
-            var orders = scope.ServiceProvider.GetRequiredService<OrderService>();
-            var prices = await orders.GetCartLinesAsync(items.Select(item => item.Drink.DrinkId).ToArray());
-            items = items.Join(prices,
-                item => item.Drink.DrinkId,
-                drink => drink.DrinkId,
-                (item, drink) => item with { Drink = drink }).ToList();
-
-            message = "Thực đơn đã thay đổi. Vui lòng kiểm tra giỏ hàng trước khi đặt lại.";
-        }
-        catch (Exception exception)
-        {
-            Logger.LogError(exception, "Không cập nhật được giá đồ uống trong giỏ hàng.");
-            message = "Không cập nhật được giá. Vui lòng thử đặt món lại.";
-        }
-    }
-
+    private static readonly CultureInfo Vietnamese = CultureInfo.GetCultureInfo("vi-VN");
     private static string FormatPrice(decimal price) => price.ToString("C0", Vietnamese);
 
-    private sealed record CartEntry(CartLine Drink, int Quantity);
+    private sealed record CartEntry(
+        CartLine Drink,
+         int Quantity
+    );
 }
