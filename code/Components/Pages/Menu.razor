@@ -14,22 +14,15 @@
         <MenuCategories Categories="@menu.Categories" SelectedCategoryId="@menu.CategoryId" />
 
         <section aria-label="Đồ uống">
-            @if (menu.Drinks.Count == 0)
-            {
-                <p class="notice">Không tìm thấy đồ uống.</p>
-            }
-            else
-            {
                 <div class="drinks">
                     @foreach (var drink in menu.Drinks)
                     {
                         <DrinkCard Drink="@drink" AddToCart="AddToCart" @key="drink.Id" />
                     }
                 </div>
-            }
 
-            @if (menu.Page > 1 || menu.HasMoreDrinks)
-            {
+
+
                 <nav class="pagination" aria-label="Phân trang thực đơn">
                     @if (menu.Page > 1)
                     {
@@ -43,7 +36,7 @@
                         <a href="@PageHref(menu.Page + 1, menu.CategoryId)">Trang sau</a>
                     }
                 </nav>
-            }
+
         </section>
 
         <OrderCart @ref="cart" />
